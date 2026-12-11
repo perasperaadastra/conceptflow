@@ -122,9 +122,7 @@ class ConceptLatticeEstimator(TransformerMixin, BaseEstimator):
         )
         self.concepts_ = self._selected_concepts(self.lattice_)
         self.edges_ = self.lattice_.edges
-        self.feature_names_out_ = tuple(
-            concept.stable_id() for concept in self.concepts_
-        )
+        self.feature_names_out_ = tuple(concept.stable_id() for concept in self.concepts_)
 
         return self
 
@@ -174,9 +172,7 @@ class ConceptLatticeEstimator(TransformerMixin, BaseEstimator):
         # contains that concept's intent -- the standard FCA notion of
         # concept membership, which generalizes correctly to objects the
         # lattice was never fit on.
-        data = contains_sets(
-            context.incidence, [concept.intent for concept in self.concepts_]
-        )
+        data = contains_sets(context.incidence, [concept.intent for concept in self.concepts_])
 
         output_df = pd.DataFrame(
             data,

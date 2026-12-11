@@ -90,9 +90,7 @@ def implication_confidence(
     )
 
     if premise_support == 0:
-        raise ValueError(
-            "Cannot compute confidence for implication with zero premise support."
-        )
+        raise ValueError("Cannot compute confidence for implication with zero premise support.")
 
     combined_support = attribute_set_support(
         context,
@@ -101,6 +99,7 @@ def implication_confidence(
     )
 
     return combined_support / premise_support
+
 
 def implication_exceptions(
     context: FormalContext,

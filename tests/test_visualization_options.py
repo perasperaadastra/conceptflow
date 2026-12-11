@@ -92,14 +92,14 @@ def test_nested_d3_label_options():
     default = settings(plot_nested(make_nested_view()))
     assert default["showAttributeLabels"] and default["showObjectLabels"]
     assert default["maxLabelItems"] == 6
-    chosen = settings(plot_nested(
-        make_nested_view(), show_object_labels=False, max_label_items=None
-    ))
+    chosen = settings(
+        plot_nested(make_nested_view(), show_object_labels=False, max_label_items=None)
+    )
     assert chosen["showObjectLabels"] is False and chosen["maxLabelItems"] is None
     # NumPy integers pass the check, so they must reach the page as numbers.
-    assert settings(plot_nested(make_nested_view(), max_label_items=np.int64(3)))[
-        "maxLabelItems"
-    ] == 3
+    assert (
+        settings(plot_nested(make_nested_view(), max_label_items=np.int64(3)))["maxLabelItems"] == 3
+    )
     with pytest.raises(ValueError, match="max_label_items"):
         plot_nested(make_nested_view(), max_label_items=-1)
     with pytest.raises(TypeError, match="figsize"):
@@ -107,9 +107,7 @@ def test_nested_d3_label_options():
 
 
 @pytest.mark.parametrize("backend", ["matplotlib", "tikz", "graphviz"])
-@pytest.mark.parametrize(
-    "value, error", [(-1, ValueError), (2.5, TypeError), ("3", TypeError)]
-)
+@pytest.mark.parametrize("value, error", [(-1, ValueError), (2.5, TypeError), ("3", TypeError)])
 def test_max_label_items_is_validated(backend, value, error):
     if backend == "matplotlib":
         pytest.importorskip("matplotlib")

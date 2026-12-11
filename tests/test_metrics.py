@@ -11,12 +11,14 @@ from conceptflow.metrics import (
 
 def make_context():
     return FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [1, 1, 1],
-            [1, 0, 1],
-            [0, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 0],
+                [1, 1, 1],
+                [1, 0, 1],
+                [0, 1, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3", "g4"],
         attributes=["a", "b", "c"],
     )
@@ -69,10 +71,12 @@ def test_implication_confidence_exact_implication():
 def test_implication_confidence_rejects_zero_premise_support():
     # No object has both a and b, so {a, b} has zero support.
     empty_ctx = FormalContext.from_array(
-        np.array([
-            [1, 0],
-            [0, 1],
-        ]),
+        np.array(
+            [
+                [1, 0],
+                [0, 1],
+            ]
+        ),
         attributes=["a", "b"],
     )
 

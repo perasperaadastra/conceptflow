@@ -88,9 +88,7 @@ def subposition(
     ``top``.
     """
     order = _same_names(top.attributes, bottom.attributes, "attributes")
-    top_objects, bottom_objects = _disjoint_names(
-        top.objects, bottom.objects, prefixes, "objects"
-    )
+    top_objects, bottom_objects = _disjoint_names(top.objects, bottom.objects, prefixes, "objects")
     return FormalContext(
         objects=top_objects + bottom_objects,
         attributes=top.attributes,
@@ -130,9 +128,7 @@ def direct_product(
     ``(g1, g2)`` has ``(m1, m2)`` iff ``g1`` has ``m1`` or ``g2`` has ``m2``.
     """
     objects = tuple(f"{a}{separator}{b}" for a in first.objects for b in second.objects)
-    attributes = tuple(
-        f"{a}{separator}{b}" for a in first.attributes for b in second.attributes
-    )
+    attributes = tuple(f"{a}{separator}{b}" for a in first.attributes for b in second.attributes)
     for kind, names in (("object", objects), ("attribute", attributes)):
         if len(set(names)) != len(names):
             raise ValueError(
@@ -140,9 +136,9 @@ def direct_product(
                 "(a name already contains it). Pass another separator."
             )
     # Rows (g1, g2), columns (m1, m2): I1[g1, m1] or I2[g2, m2].
-    incidence = (
-        first.incidence[:, None, :, None] | second.incidence[None, :, None, :]
-    ).reshape(len(objects), len(attributes))
+    incidence = (first.incidence[:, None, :, None] | second.incidence[None, :, None, :]).reshape(
+        len(objects), len(attributes)
+    )
     return FormalContext(objects=objects, attributes=attributes, incidence=incidence)
 
 

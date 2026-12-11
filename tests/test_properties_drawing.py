@@ -51,8 +51,12 @@ def drawings(draw, grid=True):
     )
     graph_data = plot_lattice(lattice, backend="graph_data", layout="layered")
     if grid and draw(st.booleans(), label="grid"):
-        xs = draw(st.lists(st.integers(-3, 3), min_size=len(graph_data.nodes),
-                           max_size=len(graph_data.nodes)), label="grid x")
+        xs = draw(
+            st.lists(
+                st.integers(-3, 3), min_size=len(graph_data.nodes), max_size=len(graph_data.nodes)
+            ),
+            label="grid x",
+        )
         positions = iter(xs)
         graph_data = moved(graph_data, lambda x, y: (10.0 * next(positions), y))
     return lattice, graph_data
@@ -86,8 +90,13 @@ def test_scores_are_numbers_between_zero_and_one(data):
             assert 0.0 <= value <= 1.0, (name, value)
 
 
-@given(drawings(), st.integers(-64, 64), st.integers(-64, 64), st.sampled_from([0.25, 2, 8]),
-       st.booleans())
+@given(
+    drawings(),
+    st.integers(-64, 64),
+    st.integers(-64, 64),
+    st.sampled_from([0.25, 2, 8]),
+    st.booleans(),
+)
 def test_scores_do_not_depend_on_position_size_or_side(data, dx, dy, factor, mirror):
     _, graph_data = data
     original = drawing_quality_scores(graph_data, worst_case=True)

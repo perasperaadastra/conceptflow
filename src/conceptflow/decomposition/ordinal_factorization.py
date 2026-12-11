@@ -124,21 +124,15 @@ def incompatibility_graph(
     if both cross-incidences (g, n) and (h, m) are missing.
     """
     pairs = sorted(incidence_pairs(context))
-    graph: dict[IncidencePair, set[IncidencePair]] = {
-        pair: set()
-        for pair in pairs
-    }
+    graph: dict[IncidencePair, set[IncidencePair]] = {pair: set() for pair in pairs}
 
     for i, pair_1 in enumerate(pairs):
         g, m = pair_1
 
-        for pair_2 in pairs[i + 1:]:
+        for pair_2 in pairs[i + 1 :]:
             h, n = pair_2
 
-            if (
-                not context.incidence[g, n]
-                and not context.incidence[h, m]
-            ):
+            if not context.incidence[g, n] and not context.incidence[h, m]:
                 graph[pair_1].add(pair_2)
                 graph[pair_2].add(pair_1)
 
@@ -173,9 +167,7 @@ def bipartite_coloring(
                     color[neighbor] = 1 - color[node]
                     queue.append(neighbor)
                 elif color[neighbor] == color[node]:
-                    raise ValueError(
-                        "Incompatibility graph is not bipartite."
-                    )
+                    raise ValueError("Incompatibility graph is not bipartite.")
 
     return color
 
@@ -217,8 +209,7 @@ def _transitive_orientation(adjacent: list[set[int]]) -> set[tuple[int, int]]:
 
             if any((y, x) in implication_class for x, y in implication_class):
                 raise ValueError(
-                    "The complement concept lattice does not have order "
-                    "dimension at most two."
+                    "The complement concept lattice does not have order dimension at most two."
                 )
             orientation |= implication_class
             for x, y in implication_class:
@@ -257,8 +248,7 @@ def _realizer_pair(
         positions = before.sum(axis=0) - 1
         if sorted(positions.tolist()) != list(range(n_concepts)):
             raise ValueError(
-                "The complement concept lattice does not have order "
-                "dimension at most two."
+                "The complement concept lattice does not have order dimension at most two."
             )
         chains.append(tuple(int(i) for i in np.argsort(positions)))
 
@@ -363,9 +353,7 @@ class ExactOrdinalTwoFactorizer(BaseEstimator):
             raise ValueError("Computed factor_2 is not a Ferrers relation.")
 
         if covered != all_incidence:
-            raise ValueError(
-                "Computed factors do not cover the full incidence relation."
-            )
+            raise ValueError("Computed factors do not cover the full incidence relation.")
 
         self.context_ = context
         self.n_features_in_ = context.n_attributes
@@ -512,7 +500,8 @@ class Ord2Factor(BaseEstimator):
         removed: set[IncidencePair] = set()
         rounds = 0
         deadline = (
-            None if self.max_time is None or self.method != "exact"
+            None
+            if self.max_time is None or self.method != "exact"
             else time.monotonic() + self.max_time
         )
 
@@ -547,9 +536,7 @@ class Ord2Factor(BaseEstimator):
         self.factors_ = exact.factors_
         self.covered_incidence_ = exact.covered_incidence_
         all_incidence = incidence_pairs(context)
-        self.coverage_ = (
-            len(self.covered_incidence_) / len(all_incidence) if all_incidence else 1.0
-        )
+        self.coverage_ = len(self.covered_incidence_) / len(all_incidence) if all_incidence else 1.0
         return self
 
     def __sklearn_tags__(self):

@@ -70,7 +70,8 @@ def test_an_attribute_that_is_not_an_extent_fails():
 def test_other_objects_are_rejected():
     context = make_context()
     reordered = FormalContext(
-        objects=context.objects[::-1], attributes=context.attributes,
+        objects=context.objects[::-1],
+        attributes=context.attributes,
         incidence=context.incidence[::-1],
     )
     assert scale_measure_problems(context, reordered) == [

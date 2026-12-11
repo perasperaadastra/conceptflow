@@ -102,10 +102,7 @@ class ManyValuedContext:
         expected_shape = (len(objects), len(attributes))
 
         if data.shape != expected_shape:
-            raise ValueError(
-                f"Data has shape {data.shape}, "
-                f"but expected {expected_shape}."
-            )
+            raise ValueError(f"Data has shape {data.shape}, but expected {expected_shape}.")
 
         object.__setattr__(self, "objects", objects)
         object.__setattr__(self, "attributes", attributes)
@@ -149,9 +146,7 @@ class ManyValuedContext:
         Construct a ManyValuedContext from a DataFrame.
         """
         if data.empty:
-            raise ValueError(
-                "Cannot construct ManyValuedContext from an empty DataFrame."
-            )
+            raise ValueError("Cannot construct ManyValuedContext from an empty DataFrame.")
 
         return cls(
             objects=tuple(map(str, data.index)),
@@ -172,9 +167,7 @@ class ManyValuedContext:
         array = np.asarray(data)
 
         if array.ndim != 2:
-            raise ValueError(
-                "Many-valued context data must be two-dimensional."
-            )
+            raise ValueError("Many-valued context data must be two-dimensional.")
 
         n_objects, n_attributes = array.shape
 
@@ -264,9 +257,7 @@ class ManyValuedContext:
         unknown = selected_set - set(self.objects)
 
         if unknown:
-            raise KeyError(
-                f"Unknown objects: {sorted(unknown)}"
-            )
+            raise KeyError(f"Unknown objects: {sorted(unknown)}")
 
         restricted_data = self.data.loc[list(selected)]
 
@@ -283,9 +274,4 @@ class ManyValuedContext:
         return self.data.copy()
 
     def __repr__(self) -> str:
-        return (
-            "ManyValuedContext("
-            f"n_objects={self.n_objects}, "
-            f"n_attributes={self.n_attributes}"
-            ")"
-        )
+        return f"ManyValuedContext(n_objects={self.n_objects}, n_attributes={self.n_attributes})"

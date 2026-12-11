@@ -94,9 +94,7 @@ def plot_lattice(
         )
 
     if layout not in SUPPORTED_LAYOUTS:
-        raise ValueError(
-            f'Unknown layout "{layout}". Use "dimflux", "layered" or "none".'
-        )
+        raise ValueError(f'Unknown layout "{layout}". Use "dimflux", "layered" or "none".')
 
     if backend == "graphviz":
         from conceptflow.visualization.graphviz import GraphvizFigure, lattice_to_dot

@@ -80,12 +80,12 @@ def _parse_table(rows: Iterable[Iterable[Any]]) -> tuple[np.ndarray, np.ndarray]
     parsed = [[_parse_cell(value) for value in row] for row in rows]
     n_columns = len(parsed[0]) if parsed else 0
 
-    certain = np.array(
-        [[value is True for value in row] for row in parsed], dtype=bool
-    ).reshape(len(parsed), n_columns)
-    unknown = np.array(
-        [[value is None for value in row] for row in parsed], dtype=bool
-    ).reshape(len(parsed), n_columns)
+    certain = np.array([[value is True for value in row] for row in parsed], dtype=bool).reshape(
+        len(parsed), n_columns
+    )
+    unknown = np.array([[value is None for value in row] for row in parsed], dtype=bool).reshape(
+        len(parsed), n_columns
+    )
 
     return certain, unknown
 
@@ -139,8 +139,7 @@ class IncompleteContext:
                 continue
             if matrix.shape != expected_shape:
                 raise ValueError(
-                    f"{name} matrix has shape {matrix.shape}, but expected "
-                    f"{expected_shape}."
+                    f"{name} matrix has shape {matrix.shape}, but expected {expected_shape}."
                 )
 
         if certain.size == 0:
@@ -309,7 +308,8 @@ class IncompleteContext:
                     hint = (
                         f" Integers are positions; for the {kind} named '{item}', "
                         f"pass the string '{item}'."
-                        if str(item) in index_of else ""
+                        if str(item) in index_of
+                        else ""
                     )
                     raise IndexError(
                         f"{kind} index {item} is out of range for {len(names)} {kind}s.{hint}"
@@ -369,12 +369,8 @@ class IncompleteContext:
         premise_idx = set(self._attribute_indices(premise))
         conclusion_idx = set(self._attribute_indices(conclusion)) - premise_idx
 
-        certain_counter = self.certain_extent(premise_idx) - self.possible_extent(
-            conclusion_idx
-        )
-        possible_counter = self.possible_extent(premise_idx) - self.certain_extent(
-            conclusion_idx
-        )
+        certain_counter = self.certain_extent(premise_idx) - self.possible_extent(conclusion_idx)
+        possible_counter = self.possible_extent(premise_idx) - self.certain_extent(conclusion_idx)
 
         return certain_counter, possible_counter
 
@@ -397,9 +393,7 @@ class IncompleteContext:
         the implication holds exists iff no object is a *certain*
         counterexample.
         """
-        certain_counter, possible_counter = self.implication_counterexamples(
-            premise, conclusion
-        )
+        certain_counter, possible_counter = self.implication_counterexamples(premise, conclusion)
 
         if certain_counter:
             return "refuted"
@@ -421,9 +415,7 @@ class IncompleteContext:
             columns=self.attributes,
         ).astype("boolean")
 
-        return frame.mask(
-            pd.DataFrame(self.unknown, index=self.objects, columns=self.attributes)
-        )
+        return frame.mask(pd.DataFrame(self.unknown, index=self.objects, columns=self.attributes))
 
     def __repr__(self) -> str:
         return (

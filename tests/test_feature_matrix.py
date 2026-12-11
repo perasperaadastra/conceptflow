@@ -58,9 +58,24 @@ from conceptflow.rules import ImplicationBasisEstimator, ImplicationOutlierDetec
 from conceptflow.visualization import plot_nested
 
 SPECIAL_NAMES = [
-    "a&b", "50%", "$x$", "snake_case", "{brace}", "back\\slash", "#hash", "~tilde",
-    "^caret", '"quoted"', "<script>alert(1)</script>", "Ωmega ∧ ä", "😀", " spaced ",
-    "", "tab\tname", "line\nbreak", "x,y;z",
+    "a&b",
+    "50%",
+    "$x$",
+    "snake_case",
+    "{brace}",
+    "back\\slash",
+    "#hash",
+    "~tilde",
+    "^caret",
+    '"quoted"',
+    "<script>alert(1)</script>",
+    "Ωmega ∧ ä",
+    "😀",
+    " spaced ",
+    "",
+    "tab\tname",
+    "line\nbreak",
+    "x,y;z",
 ]
 
 
@@ -218,8 +233,12 @@ def test_tikz(lattice, tmp_path):
 
 def test_lattice_measures(lattice):
     n = lattice.n_concepts
-    for values in (concept_stability(lattice), delta_measure(lattice), concept_levels(lattice),
-                   *stability_bounds(lattice)):
+    for values in (
+        concept_stability(lattice),
+        delta_measure(lattice),
+        concept_levels(lattice),
+        *stability_bounds(lattice),
+    ):
         assert len(values) == n and np.isfinite(values).all()
     assert 1 <= lattice_height(lattice) <= n
     assert 1 <= lattice_width(lattice) <= n
@@ -343,8 +362,8 @@ def check_output(output, n_samples, names):
 
 @pytest.mark.parametrize("estimator_name", ESTIMATORS)
 @pytest.mark.parametrize(
-    "input_name", ["one concept", "no crosses", "duplicates", "numeric names",
-                   "special names", "wide", "medium"]
+    "input_name",
+    ["one concept", "no crosses", "duplicates", "numeric names", "special names", "wide", "medium"],
 )
 def test_estimators(input_name, estimator_name):
     context = make_lattice(input_name).context
@@ -362,8 +381,7 @@ def test_estimators(input_name, estimator_name):
         assert clone(estimator).get_params() == estimator.get_params()
         # In a Pipeline.
         pipeline = Pipeline([("step", ESTIMATORS[estimator_name]())])
-        check_output(pipeline.fit_transform(X), context.n_objects,
-                     pipeline.get_feature_names_out())
+        check_output(pipeline.fit_transform(X), context.n_objects, pipeline.get_feature_names_out())
 
 
 @pytest.mark.parametrize("estimator_name", ESTIMATORS)

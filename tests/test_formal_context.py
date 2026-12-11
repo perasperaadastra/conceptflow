@@ -6,11 +6,13 @@ from conceptflow import FormalContext
 
 
 def test_formal_context_from_array():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(
         data,
@@ -53,11 +55,13 @@ def test_invalid_shape_raises_error():
 
 
 def test_object_derivation():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [1, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [1, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 
@@ -66,11 +70,13 @@ def test_object_derivation():
 
 
 def test_attribute_derivation():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [1, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [1, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 
@@ -79,11 +85,13 @@ def test_attribute_derivation():
 
 
 def test_closure():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [1, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [1, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 

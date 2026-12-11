@@ -24,10 +24,12 @@ def test_many_valued_context_from_dataframe():
 
 
 def test_many_valued_context_from_array():
-    data = np.array([
-        [1.5, 2.0],
-        [3.0, 4.5],
-    ])
+    data = np.array(
+        [
+            [1.5, 2.0],
+            [3.0, 4.5],
+        ]
+    )
 
     ctx = ManyValuedContext.from_array(
         data,

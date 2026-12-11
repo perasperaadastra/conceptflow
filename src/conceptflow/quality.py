@@ -32,8 +32,7 @@ def _rule_parts(context: FormalContext, rule) -> tuple[frozenset[int], frozenset
             premise, conclusion = rule
         except (TypeError, ValueError) as exc:
             raise TypeError(
-                "A rule must be an Implication/AssociationRule or a "
-                "(premise, conclusion) pair."
+                "A rule must be an Implication/AssociationRule or a (premise, conclusion) pair."
             ) from exc
         if isinstance(premise, str) or isinstance(conclusion, str):
             raise TypeError(
@@ -181,9 +180,7 @@ def _duplicate_groups(vectors: list[int], names: tuple[str, ...]) -> list[tuple[
     return [tuple(group) for group in groups.values() if len(group) > 1]
 
 
-def _derivable(
-    vectors: list[int], names: tuple[str, ...], full: int
-) -> dict[str, tuple[str, ...]]:
+def _derivable(vectors: list[int], names: tuple[str, ...], full: int) -> dict[str, tuple[str, ...]]:
     """
     Vectors (bitsets) equal to the intersection of strictly larger ones,
     with a small generating subset found greedily.
@@ -199,8 +196,7 @@ def _derivable(
         seen.add(vector)
 
         larger = [
-            j for j, other in enumerate(vectors)
-            if other != vector and other & vector == vector
+            j for j, other in enumerate(vectors) if other != vector and other & vector == vector
         ]
         if not larger:
             continue
@@ -273,9 +269,7 @@ class ObjectExplanation:
             f"It belongs to {self.n_concepts_containing} concepts.",
         ]
         if self.indistinguishable_from:
-            lines.append(
-                "Same attributes as: " + ", ".join(self.indistinguishable_from) + "."
-            )
+            lines.append("Same attributes as: " + ", ".join(self.indistinguishable_from) + ".")
         for general, extra in self.beyond_more_general:
             lines.append(
                 f"Compared with the concept {{{', '.join(general) or '∅'}}}, it also has: "

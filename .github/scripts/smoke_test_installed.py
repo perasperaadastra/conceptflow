@@ -41,16 +41,21 @@ context = cf.FormalContext.from_array(
 )
 lattice = cf.ConceptLattice.from_context(context)
 check("lattice of the README context has 5 concepts", lattice.n_concepts == 5)
-basis = {(i.premise_names(context), i.conclusion_names(context))
-         for i in compute_canonical_basis(context)}
-check("canonical basis is ab->c, ac->b, bc->a",
-      basis == {(("a", "b"), ("c",)), (("a", "c"), ("b",)), (("b", "c"), ("a",))})
+basis = {
+    (i.premise_names(context), i.conclusion_names(context))
+    for i in compute_canonical_basis(context)
+}
+check(
+    "canonical basis is ab->c, ac->b, bc->a",
+    basis == {(("a", "b"), ("c",)), (("a", "c"), ("b",)), (("b", "c"), ("a",))},
+)
 
 # Conceptual scaling.
 from conceptflow.preprocessing import ConceptualScaler, NominalScale, ThresholdScale  # noqa: E402
 
-data = pd.DataFrame({"color": ["red", "blue", "red"], "size": [1.0, 5.0, 9.0]},
-                    index=["x", "y", "z"])
+data = pd.DataFrame(
+    {"color": ["red", "blue", "red"], "size": [1.0, 5.0, 9.0]}, index=["x", "y", "z"]
+)
 scaled = ConceptualScaler(
     scales=[NominalScale("color"), ThresholdScale("size", [4])], output="dataframe"
 ).fit_transform(data)
@@ -61,10 +66,13 @@ from conceptflow.datasets import list_contexts, load_context  # noqa: E402
 
 check("20 bundled FCA-repository contexts are listed", len(list_contexts()) == 20)
 living = load_context("livingbeings_en")
-check("bundled context loads (living beings: 8 x 9)",
-      (living.n_objects, living.n_attributes) == (8, 9))
-check("living beings lattice has 19 concepts",
-      cf.ConceptLattice.from_context(living).n_concepts == 19)
+check(
+    "bundled context loads (living beings: 8 x 9)",
+    (living.n_objects, living.n_attributes) == (8, 9),
+)
+check(
+    "living beings lattice has 19 concepts", cf.ConceptLattice.from_context(living).n_concepts == 19
+)
 
 # Factorization.
 from conceptflow.decomposition import GreConD  # noqa: E402
@@ -79,10 +87,15 @@ living_lattice = cf.ConceptLattice.from_context(living)
 html = cf.plot_lattice(living_lattice, layout="layered").html
 check("interactive page has the pinned D3 and the data", "d3@7.9.0" in html and "graphData" in html)
 graph = cf.plot_lattice(living_lattice, backend="graph_data", layout="dimflux")
-check("DimFlux layout places every concept",
-      all(node.x is not None for node in graph.nodes) and len(graph.nodes) == 19)
-check("TikZ source", "\\begin{tikzpicture}" in
-      cf.plot_lattice(living_lattice, backend="tikz", layout="layered").source)
+check(
+    "DimFlux layout places every concept",
+    all(node.x is not None for node in graph.nodes) and len(graph.nodes) == 19,
+)
+check(
+    "TikZ source",
+    "\\begin{tikzpicture}"
+    in cf.plot_lattice(living_lattice, backend="tikz", layout="layered").source,
+)
 check("DOT source", "digraph" in cf.plot_lattice(living_lattice, backend="graphviz").source)
 
 import matplotlib  # noqa: E402

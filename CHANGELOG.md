@@ -30,6 +30,9 @@
   unchanged (`pip install conceptflow`). Because the version now comes
   from the package metadata, importing ConceptFlow needs the package to be
   installed.
+- **The code is formatted with `ruff format`,** and the lint job fails on
+  unformatted code. Data tables whose layout carries meaning (the mushroom
+  attribute codes, the example's data set) are wrapped in `# fmt: off` blocks.
 
 ### Deprecated
 

@@ -7,10 +7,12 @@ from conceptflow.io import read_cxt, write_cxt
 
 def test_write_and_read_cxt_roundtrip(tmp_path):
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 0, 1],
-            [0, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 0, 1],
+                [0, 1, 1],
+            ]
+        ),
         objects=["g1", "g2"],
         attributes=["m1", "m2", "m3"],
     )
@@ -52,21 +54,25 @@ def test_read_cxt_rejects_bad_counts(tmp_path):
 def test_read_cxt_rejects_wrong_incidence_width(tmp_path):
     path = tmp_path / "bad_width.cxt"
     path.write_text(
-        "\n".join([
-            "B",
-            "",
-            "1",
-            "2",
-            "g1",
-            "m1",
-            "m2",
-            "X",
-        ]) + "\n",
+        "\n".join(
+            [
+                "B",
+                "",
+                "1",
+                "2",
+                "g1",
+                "m1",
+                "m2",
+                "X",
+            ]
+        )
+        + "\n",
         encoding="utf-8",
     )
 
     with pytest.raises(ValueError):
         read_cxt(path)
+
 
 def test_read_cxt_accepts_lowercase_x(tmp_path):
     path = tmp_path / "lowercase.cxt"
@@ -104,7 +110,9 @@ def test_writers_create_missing_folders(tmp_path):
 
     context = FormalContext.from_array([[1, 0], [0, 1]], objects=["g", "h"], attributes=["m", "n"])
     for write, read, suffix in (
-        (write_cxt, read_cxt, "cxt"), (write_json, read_json, "json"), (write_csv, read_csv, "csv")
+        (write_cxt, read_cxt, "cxt"),
+        (write_json, read_json, "json"),
+        (write_csv, read_csv, "csv"),
     ):
         path = tmp_path / "new" / suffix / f"context.{suffix}"
         write(context, path)

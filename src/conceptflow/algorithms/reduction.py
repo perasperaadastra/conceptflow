@@ -58,14 +58,8 @@ def clarify_context(context: FormalContext) -> ClarificationResult:
         object_groups_by_row.setdefault(key, []).append(object_name)
 
     kept_object_rows = list(object_groups_by_row.keys())
-    kept_objects = tuple(
-        names[0]
-        for names in object_groups_by_row.values()
-    )
-    object_groups = {
-        names[0]: tuple(names)
-        for names in object_groups_by_row.values()
-    }
+    kept_objects = tuple(names[0] for names in object_groups_by_row.values())
+    object_groups = {names[0]: tuple(names) for names in object_groups_by_row.values()}
 
     if kept_object_rows:
         object_clarified_incidence = np.array(kept_object_rows, dtype=bool)
@@ -75,21 +69,12 @@ def clarify_context(context: FormalContext) -> ClarificationResult:
     attribute_groups_by_column: dict[tuple[bool, ...], list[str]] = {}
 
     for attribute_index, attribute_name in enumerate(context.attributes):
-        column = tuple(
-            bool(value)
-            for value in object_clarified_incidence[:, attribute_index]
-        )
+        column = tuple(bool(value) for value in object_clarified_incidence[:, attribute_index])
         attribute_groups_by_column.setdefault(column, []).append(attribute_name)
 
     kept_attribute_columns = list(attribute_groups_by_column.keys())
-    kept_attributes = tuple(
-        names[0]
-        for names in attribute_groups_by_column.values()
-    )
-    attribute_groups = {
-        names[0]: tuple(names)
-        for names in attribute_groups_by_column.values()
-    }
+    kept_attributes = tuple(names[0] for names in attribute_groups_by_column.values())
+    attribute_groups = {names[0]: tuple(names) for names in attribute_groups_by_column.values()}
 
     n_kept_objects = object_clarified_incidence.shape[0]
     if kept_attribute_columns:
@@ -117,6 +102,7 @@ def clarified_context(context: FormalContext) -> FormalContext:
     This is a convenience wrapper around clarify_context.
     """
     return clarify_context(context).context
+
 
 @dataclass(frozen=True)
 class ReductionResult:

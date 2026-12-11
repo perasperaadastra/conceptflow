@@ -9,18 +9,22 @@ from conceptflow.preprocessing import ConceptualScaler, NominalScale
 
 
 def test_concept_membership_encoder_pipeline_compatibility():
-    X = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    X = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
-    pipeline = Pipeline([
-        (
-            "encoder",
-            ConceptMembershipEncoder(output="array"),
-        ),
-    ])
+    pipeline = Pipeline(
+        [
+            (
+                "encoder",
+                ConceptMembershipEncoder(output="array"),
+            ),
+        ]
+    )
 
     transformed = pipeline.fit_transform(X)
 
@@ -35,18 +39,20 @@ def test_conceptual_scaler_pipeline_compatibility():
         }
     )
 
-    pipeline = Pipeline([
-        (
-            "scaler",
-            ConceptualScaler(
-                scales=[
-                    NominalScale("a"),
-                    NominalScale("b"),
-                ],
-                output="array",
+    pipeline = Pipeline(
+        [
+            (
+                "scaler",
+                ConceptualScaler(
+                    scales=[
+                        NominalScale("a"),
+                        NominalScale("b"),
+                    ],
+                    output="array",
+                ),
             ),
-        ),
-    ])
+        ]
+    )
 
     transformed = pipeline.fit_transform(X)
 
@@ -68,11 +74,13 @@ def test_concept_membership_encoder_sklearn_cloneable():
 
 
 def test_concept_lattice_basic_estimator_behavior():
-    X = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    X = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     estimator = ConceptLatticeEstimator()
 
@@ -83,9 +91,7 @@ def test_concept_lattice_basic_estimator_behavior():
 
 
 def _named_categories():
-    return pd.DataFrame(
-        {"color": ["red", "blue", "red", "green"], "w": [1.0, 2.0, 3.0, 4.0]}
-    )
+    return pd.DataFrame({"color": ["red", "blue", "red", "green"], "w": [1.0, 2.0, 3.0, 4.0]})
 
 
 @pytest.mark.parametrize("factorization", ["GreConD", "ASSO"])

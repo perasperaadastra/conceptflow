@@ -8,11 +8,13 @@ from conceptflow.feature_extraction import ConceptMembershipEncoder
 
 def make_context():
     return FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [1, 0, 1],
-            [0, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 0],
+                [1, 0, 1],
+                [0, 1, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3"],
         attributes=["m1", "m2", "m3"],
     )
@@ -83,9 +85,8 @@ def test_concept_membership_features_match_extent_membership():
 
     for concept, feature_name in zip(encoder.concepts_, encoder.feature_names_out_):
         for object_index, object_name in enumerate(ctx.objects):
-            assert features.loc[object_name, feature_name] == (
-                object_index in concept.extent
-            )
+            assert features.loc[object_name, feature_name] == (object_index in concept.extent)
+
 
 def test_concept_membership_encoder_set_output_pandas():
     ctx = make_context()
@@ -97,7 +98,6 @@ def test_concept_membership_encoder_set_output_pandas():
 
     assert isinstance(features, pd.DataFrame)
     assert features.shape == (3, 8)
-
 
 
 def test_concept_membership_encoder_sparse_output():

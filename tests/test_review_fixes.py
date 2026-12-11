@@ -97,12 +97,20 @@ def test_max_concepts_accepts_numpy_integers_and_silences_the_warning(monkeypatc
 @pytest.mark.parametrize(
     "text, message",
     [
-        ('[{"ObjNames":["g"],"Params":{"AttrNames":["a"]}},'
-         '{"Count":1,"Data":[{"Count":1,"Inds":[-1]}]}]', "not in"),
-        ('[{"ObjNames":["g","h"],"Params":{"AttrNames":["a"]}},'
-         '{"Count":1,"Data":[{"Count":1,"Inds":[0]}]}]', "rows"),
-        ('[{"ObjNames":["g"],"Params":{"AttrNames":["a"]}},'
-         '{"Count":1,"Data":[{"Count":1}]}]', "Unrecognised"),
+        (
+            '[{"ObjNames":["g"],"Params":{"AttrNames":["a"]}},'
+            '{"Count":1,"Data":[{"Count":1,"Inds":[-1]}]}]',
+            "not in",
+        ),
+        (
+            '[{"ObjNames":["g","h"],"Params":{"AttrNames":["a"]}},'
+            '{"Count":1,"Data":[{"Count":1,"Inds":[0]}]}]',
+            "rows",
+        ),
+        (
+            '[{"ObjNames":["g"],"Params":{"AttrNames":["a"]}},{"Count":1,"Data":[{"Count":1}]}]',
+            "Unrecognised",
+        ),
     ],
 )
 def test_fcart_json_is_validated(text, message):

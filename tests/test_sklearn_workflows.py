@@ -36,15 +36,18 @@ from conceptflow.preprocessing import (
 )
 from conceptflow.rules import ImplicationBasisEstimator
 
-SCALES = [NominalScale("colour"), ThresholdScale("size", [2.5, 5, 7.5]),
-          OrdinalScale("grade", ["low", "mid", "high"])]
+SCALES = [
+    NominalScale("colour"),
+    ThresholdScale("size", [2.5, 5, 7.5]),
+    OrdinalScale("grade", ["low", "mid", "high"]),
+]
 
 
 def table(n, seed, missing=0.0):
     rng = np.random.default_rng(seed)
     data = pd.DataFrame(
         {
-            "colour": rng.choice(["red", "green", "blue", "grey"], n, p=[.4, .3, .2, .1]),
+            "colour": rng.choice(["red", "green", "blue", "grey"], n, p=[0.4, 0.3, 0.2, 0.1]),
             "size": rng.uniform(0, 10, n).round(1),
             "grade": rng.choice(["low", "mid", "high"], n),
         },
@@ -80,11 +83,14 @@ def test_parallel_search_gives_the_sequential_results():
         ConceptLatticeEstimator(select="stability"),
         LogisticRegression(max_iter=1000),
     )
-    grid = {"conceptlatticeestimator__n_concepts": [4, 12],
-            "conceptlatticeestimator__select": ["stability", "delta", "support"]}
+    grid = {
+        "conceptlatticeestimator__n_concepts": [4, 12],
+        "conceptlatticeestimator__select": ["stability", "delta", "support"],
+    }
     results = [
         GridSearchCV(clone(pipeline), grid, cv=3, n_jobs=n_jobs, error_score="raise")
-        .fit(data, label).cv_results_["mean_test_score"]
+        .fit(data, label)
+        .cv_results_["mean_test_score"]
         for n_jobs in (1, 2)
     ]
     np.testing.assert_array_equal(results[0], results[1])
@@ -117,8 +123,10 @@ def test_pandas_output_of_the_scaler_in_a_column_transformer():
 
 def test_concept_ids_are_the_same_in_every_fold():
     X, _ = binary(60, seed=5)
-    fitted = [ConceptLatticeEstimator(output="dataframe").fit(X.iloc[train])
-              for train, _ in KFold(4, shuffle=True, random_state=0).split(X)]
+    fitted = [
+        ConceptLatticeEstimator(output="dataframe").fit(X.iloc[train])
+        for train, _ in KFold(4, shuffle=True, random_state=0).split(X)
+    ]
     outputs = [model.transform(X) for model in fitted]
     for model, output in zip(fitted, outputs):
         intents = {c.stable_id(): c.intent for c in model.concepts_}
@@ -135,9 +143,13 @@ def test_unknown_scaling_with_an_imputer_in_cross_validation():
     data, label = table(80, seed=6, missing=0.1)
     pipeline = make_pipeline(
         ColumnTransformer(
-            [("scale", ConceptualScaler(scales=SCALES, missing="unknown",
-                                        handle_unknown="ignore"),
-              ["colour", "size", "grade"])]
+            [
+                (
+                    "scale",
+                    ConceptualScaler(scales=SCALES, missing="unknown", handle_unknown="ignore"),
+                    ["colour", "size", "grade"],
+                )
+            ]
         ),
         SimpleImputer(strategy="most_frequent"),
         LogisticRegression(max_iter=1000),
@@ -151,8 +163,10 @@ def test_unknown_scaling_with_an_imputer_in_cross_validation():
 def test_fitted_pipelines_survive_joblib(tmp_path):
     data, label = table(60, seed=7)
     pipeline = make_pipeline(
-        ConceptualScaler(scales=[*SCALES[:2], InterordinalScale("grade", ["low", "mid", "high"])],
-                         handle_unknown="ignore"),
+        ConceptualScaler(
+            scales=[*SCALES[:2], InterordinalScale("grade", ["low", "mid", "high"])],
+            handle_unknown="ignore",
+        ),
         ConceptLatticeEstimator(select="delta", n_concepts=8),
         LogisticRegression(max_iter=1000),
     ).fit(data, label)
@@ -196,15 +210,17 @@ def test_results_do_not_depend_on_the_order_of_the_rows(name):
     shuffled = X.iloc[order]
     model = make().fit(X)
     # Each row is transformed on its own.
-    np.testing.assert_array_equal(np.asarray(model.transform(shuffled)),
-                                  np.asarray(model.transform(X))[order])
+    np.testing.assert_array_equal(
+        np.asarray(model.transform(shuffled)), np.asarray(model.transform(X))[order]
+    )
     # Fitting on the rows in another order learns the same features (GreConD
     # and ASSO break ties by attribute, not by row).
     other = make().fit(shuffled)
     assert sorted(other.get_feature_names_out()) == sorted(model.get_feature_names_out())
     columns = list(model.get_feature_names_out())
-    reordered = pd.DataFrame(np.asarray(other.transform(X)),
-                             columns=other.get_feature_names_out())[columns]
+    reordered = pd.DataFrame(np.asarray(other.transform(X)), columns=other.get_feature_names_out())[
+        columns
+    ]
     np.testing.assert_array_equal(reordered.to_numpy(), np.asarray(model.transform(X)))
     if name in ("grecond", "asso"):
         np.testing.assert_array_equal(other.components_, model.components_)

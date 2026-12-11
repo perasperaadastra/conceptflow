@@ -103,8 +103,7 @@ def _inner_template_data(
 
     # γ_inner by object name: used to place object labels in the click-through.
     gamma_by_name: dict[str, str] = {
-        template_view.context.objects[obj_idx]: cid
-        for obj_idx, cid in gamma_inner_idx.items()
+        template_view.context.objects[obj_idx]: cid for obj_idx, cid in gamma_inner_idx.items()
     }
 
     return {
@@ -121,10 +120,7 @@ def _inner_template_data(
             }
             for node in inner_gd.nodes
         ],
-        "edges": [
-            {"source": e.source, "target": e.target}
-            for e in inner_gd.edges
-        ],
+        "edges": [{"source": e.source, "target": e.target} for e in inner_gd.edges],
         "orientation": _orientation(template_view.lattice),
         "gamma_by_name": gamma_by_name,
     }
@@ -159,9 +155,7 @@ def debug_filled_pairs(view: ExplorationView) -> None:
         pairs are available as data from
         ``conceptflow.exploration.realized_pairs``.
     """
-    warn_deprecated(
-        "debug_filled_pairs", "conceptflow.exploration.realized_pairs", "0.7.0"
-    )
+    warn_deprecated("debug_filled_pairs", "conceptflow.exploration.realized_pairs", "0.7.0")
     top_concept = view.lattice.top()
     top_id = top_concept.stable_id()
     template_view = view.children.get(top_id)
@@ -250,12 +244,16 @@ def debug_filled_pairs(view: ExplorationView) -> None:
     # --- Print report ---
     print("=" * 72)
     print("SUBDIRECT PRODUCT FILLING REPORT")
-    print(f"Outer context: {view.context.n_objects} objects, "
-          f"{view.context.n_attributes} attributes → "
-          f"{view.lattice.n_concepts} outer concepts")
-    print(f"Inner context: {template_view.context.n_objects} objects, "
-          f"{template_view.context.n_attributes} attributes → "
-          f"{template_view.lattice.n_concepts} inner concepts")
+    print(
+        f"Outer context: {view.context.n_objects} objects, "
+        f"{view.context.n_attributes} attributes → "
+        f"{view.lattice.n_concepts} outer concepts"
+    )
+    print(
+        f"Inner context: {template_view.context.n_objects} objects, "
+        f"{template_view.context.n_attributes} attributes → "
+        f"{template_view.lattice.n_concepts} inner concepts"
+    )
     print(f"Total filled (outer, inner) pairs: {len(pair_reason)}")
     print("=" * 72)
 
@@ -280,15 +278,19 @@ def debug_filled_pairs(view: ExplorationView) -> None:
     print("\n" + "=" * 72)
     print(f"BOTTOM OUTER CONCEPT (⊥_outer): {bot_outer}")
     bot_filled = filled_by_outer.get(bot_outer, set())
-    print(f"  extent ({len(outer_ext[bot_outer])}): "
-          f"{fmt_ext(outer_ext[bot_outer], outer_obj_names)}")
-    print(f"  intent ({len(outer_int[bot_outer])}): "
-          f"{fmt_int(outer_int[bot_outer], outer_attr_names)}")
+    print(
+        f"  extent ({len(outer_ext[bot_outer])}): {fmt_ext(outer_ext[bot_outer], outer_obj_names)}"
+    )
+    print(
+        f"  intent ({len(outer_int[bot_outer])}): {fmt_int(outer_int[bot_outer], outer_attr_names)}"
+    )
     print(f"  filled inner nodes ({len(bot_filled)}):")
     for iid in sorted(bot_filled):
         reason = pair_reason.get((bot_outer, iid), "?")
-        print(f"    inner {iid}: extent={fmt_ext(inner_ext[iid], inner_obj_names)}, "
-              f"intent={fmt_int(inner_int[iid], inner_attr_names)}")
+        print(
+            f"    inner {iid}: extent={fmt_ext(inner_ext[iid], inner_obj_names)}, "
+            f"intent={fmt_int(inner_int[iid], inner_attr_names)}"
+        )
         print(f"      reason: {reason}")
     print("=" * 72)
 
@@ -320,16 +322,13 @@ def debug_bottom_outer(view: ExplorationView) -> None:
         pairs are available as data from
         ``conceptflow.exploration.realized_pairs``.
     """
-    warn_deprecated(
-        "debug_bottom_outer", "conceptflow.exploration.realized_pairs", "0.7.0"
-    )
+    warn_deprecated("debug_bottom_outer", "conceptflow.exploration.realized_pairs", "0.7.0")
     top_concept = view.lattice.top()
     top_id = top_concept.stable_id()
     template_view = view.children.get(top_id)
 
     if template_view is None:
-        print("[debug_bottom_outer] No inner template found — "
-              "no child view at top outer concept.")
+        print("[debug_bottom_outer] No inner template found — no child view at top outer concept.")
         return
 
     # --- Object-order check ---
@@ -411,8 +410,7 @@ def debug_bottom_outer(view: ExplorationView) -> None:
                 new_pair = (outer_join(o1, o2), inner_join(i1, i2))
                 if new_pair not in pair_reason:
                     pair_reason[new_pair] = (
-                        f"join-derived: ({o1},{i1}) ⊔ ({o2},{i2}) "
-                        f"= ({new_pair[0]},{new_pair[1]})"
+                        f"join-derived: ({o1},{i1}) ⊔ ({o2},{i2}) = ({new_pair[0]},{new_pair[1]})"
                     )
                     changed = True
 
@@ -431,13 +429,15 @@ def debug_bottom_outer(view: ExplorationView) -> None:
 
     # 2. extent
     bot_outer_ext = outer_ext[bot_outer]
-    print(f"2. Bottom outer extent ({len(bot_outer_ext)}): "
-          f"{fmt_ext(bot_outer_ext, outer_obj_names)}")
+    print(
+        f"2. Bottom outer extent ({len(bot_outer_ext)}): {fmt_ext(bot_outer_ext, outer_obj_names)}"
+    )
 
     # 3. intent
     bot_outer_int = outer_int[bot_outer]
-    print(f"3. Bottom outer intent ({len(bot_outer_int)}): "
-          f"{fmt_int(bot_outer_int, outer_attr_names)}")
+    print(
+        f"3. Bottom outer intent ({len(bot_outer_int)}): {fmt_int(bot_outer_int, outer_attr_names)}"
+    )
 
     # 4. filled inner ids
     bot_filled = filled_by_outer.get(bot_outer, set())
@@ -511,9 +511,7 @@ def exploration_view_to_nested_data(
     return _nested_data(view, object_label, timeout_ms, max_depth, ())
 
 
-def _fits_path(
-    objects: list[str], path: tuple[tuple[FormalContext, frozenset[str]], ...]
-) -> bool:
+def _fits_path(objects: list[str], path: tuple[tuple[FormalContext, frozenset[str]], ...]) -> bool:
     """
     Whether ``objects`` have exactly the intent of every concept on ``path``.
 
@@ -538,21 +536,15 @@ def _nested_data(
     path: tuple[tuple[FormalContext, frozenset[str]], ...],
 ) -> dict[str, Any]:
     """``exploration_view_to_nested_data`` below the concepts on ``path``."""
-    graph_data = lattice_to_graph_data_dimflux(
-        view.lattice, stable_ids=True, timeout_ms=timeout_ms
-    )
+    graph_data = lattice_to_graph_data_dimflux(view.lattice, stable_ids=True, timeout_ms=timeout_ms)
     deeper = None if max_depth is None else max_depth - 1
 
     # Reduced labeling: μ(m) and γ(g) for this view's lattice.
     mu = _mu_local(view.lattice)
     gamma = _gamma_local(view.lattice)
 
-    by_concept_attrs: dict[str, list[str]] = {
-        c.stable_id(): [] for c in view.lattice.concepts
-    }
-    by_concept_objs: dict[str, list[str]] = {
-        c.stable_id(): [] for c in view.lattice.concepts
-    }
+    by_concept_attrs: dict[str, list[str]] = {c.stable_id(): [] for c in view.lattice.concepts}
+    by_concept_objs: dict[str, list[str]] = {c.stable_id(): [] for c in view.lattice.concepts}
 
     for attr_idx, cid in mu.items():
         by_concept_attrs[cid].append(view.context.attributes[attr_idx])
@@ -639,7 +631,10 @@ def _nested_data(
                     view.context.attributes[j] for j in concept_by_id[node.node_id].intent
                 )
                 per_concept_data = _nested_data(
-                    per_concept_view, object_label, timeout_ms, deeper,
+                    per_concept_view,
+                    object_label,
+                    timeout_ms,
+                    deeper,
                     (*path, (view.context, intent)),
                 )
 
@@ -661,9 +656,7 @@ def _nested_data(
                 iid = inode["id"]
                 # Object labels: objects introduced at THIS outer concept
                 # whose γ_inner maps to this inner template node.
-                obj_labels = sorted(
-                    _fmt_obj(g) for g in new_objs if gamma_by_name.get(g) == iid
-                )
+                obj_labels = sorted(_fmt_obj(g) for g in new_objs if gamma_by_name.get(g) == iid)
 
                 # Match to per-concept view node by intent.
                 pnode = pnode_by_intent.get(frozenset(inode["intent"]))
@@ -674,31 +667,31 @@ def _nested_data(
                 pc_filled_inner = pnode["filled_inner"] if pnode is not None else []
                 extent = sorted(outer_extent.intersection(inode["extent"]))
 
-                child_nodes.append({
-                    "id": iid,
-                    "label": "",
-                    "hover": iid,
-                    "x": inode["x"],
-                    "y": inode["y"],
-                    "new_attrs": inode["new_attrs"],
-                    "new_objects": obj_labels,
-                    "filled_inner": pc_filled_inner,
-                    "is_filled": iid in filled_set,
-                    "has_child": has_child,
-                    "child": child,
-                    "metadata": {
-                        "extent": extent,
-                        "extent_size": len(extent),
-                        "intent": inode["intent"],
-                        "intent_size": inode["intent_size"],
-                    },
-                })
+                child_nodes.append(
+                    {
+                        "id": iid,
+                        "label": "",
+                        "hover": iid,
+                        "x": inode["x"],
+                        "y": inode["y"],
+                        "new_attrs": inode["new_attrs"],
+                        "new_objects": obj_labels,
+                        "filled_inner": pc_filled_inner,
+                        "is_filled": iid in filled_set,
+                        "has_child": has_child,
+                        "child": child,
+                        "metadata": {
+                            "extent": extent,
+                            "extent_size": len(extent),
+                            "intent": inode["intent"],
+                            "intent_size": inode["intent_size"],
+                        },
+                    }
+                )
 
             # Inner template for the next layer comes from the per-concept view.
             next_inner_template = (
-                per_concept_data["inner_template"]
-                if per_concept_data is not None
-                else None
+                per_concept_data["inner_template"] if per_concept_data is not None else None
             )
 
             child_data = {
@@ -714,8 +707,7 @@ def _nested_data(
                     "context_size": (node.metadata["extent_size"], 0),
                     "n_concepts": len(inner_template["nodes"]),
                     "n_children": (
-                        len(per_concept_view.children)
-                        if per_concept_view is not None else 0
+                        len(per_concept_view.children) if per_concept_view is not None else 0
                     ),
                 },
             }
@@ -725,9 +717,7 @@ def _nested_data(
         if child_data is None and inner_template is None and max_depth != 0:
             child_view = view.children.get(node.node_id)
             if child_view is not None:
-                child_data = _nested_data(
-                    child_view, object_label, timeout_ms, deeper, ()
-                )
+                child_data = _nested_data(child_view, object_label, timeout_ms, deeper, ())
 
         nodes.append(
             {
@@ -775,8 +765,16 @@ def _nested_data(
 
 # Fields of the nested data that the page shows as text.
 _DISPLAYED_NAMES = {
-    "new_attrs", "new_objects", "extent", "intent", "scale_names", "hover", "name", "label",
-    "attribute_labels", "object_labels",
+    "new_attrs",
+    "new_objects",
+    "extent",
+    "intent",
+    "scale_names",
+    "hover",
+    "name",
+    "label",
+    "attribute_labels",
+    "object_labels",
 }
 
 
@@ -828,13 +826,15 @@ def render_nested_html(
     data_json = script_json(_with_display_names(data))
     display_title = script_json(display_text(title or data["name"]))
     show_child_previews_json = json.dumps(show_child_previews)
-    settings_json = json.dumps({
-        "autoHeight": page["auto_height"],
-        "showAttributeLabels": bool(show_attribute_labels),
-        "showObjectLabels": bool(show_object_labels),
-        # int(): NumPy integers pass the check but are not JSON.
-        "maxLabelItems": None if max_label_items is None else int(max_label_items),
-    })
+    settings_json = json.dumps(
+        {
+            "autoHeight": page["auto_height"],
+            "showAttributeLabels": bool(show_attribute_labels),
+            "showObjectLabels": bool(show_object_labels),
+            # int(): NumPy integers pass the check but are not JSON.
+            "maxLabelItems": None if max_label_items is None else int(max_label_items),
+        }
+    )
 
     return f"""
 <!DOCTYPE html>
@@ -1058,7 +1058,7 @@ def render_nested_html(
     stroke-linejoin: round;
   }}
 
-  {page['css']}
+  {page["css"]}
 </style>
 </head>
 <body>
@@ -1730,6 +1730,7 @@ renderView(rootData);
 </html>
 """
 
+
 def plot_nested(
     view,
     mode: str = "navigator",
@@ -1783,13 +1784,11 @@ def plot_nested(
     """
     if mode != "navigator":
         raise ValueError(
-            f'Unknown nested visualization mode "{mode}". '
-            'Currently only "navigator" is supported.'
+            f'Unknown nested visualization mode "{mode}". Currently only "navigator" is supported.'
         )
     if backend not in {"d3", "matplotlib", "tikz"}:
         raise ValueError(
-            f'Unknown nested visualization backend "{backend}". '
-            'Use "d3", "matplotlib" or "tikz".'
+            f'Unknown nested visualization backend "{backend}". Use "d3", "matplotlib" or "tikz".'
         )
 
     from conceptflow.core import FormalContext
@@ -1819,9 +1818,7 @@ def plot_nested(
 
         return render_nested_matplotlib(data, title=title, **kwargs)
 
-    data = exploration_view_to_nested_data(
-        view, object_label=object_label, timeout_ms=timeout_ms
-    )
+    data = exploration_view_to_nested_data(view, object_label=object_label, timeout_ms=timeout_ms)
 
     label_options = {"show_attribute_labels", "show_object_labels", "max_label_items"}
     unexpected = sorted(set(kwargs) - label_options)

@@ -91,9 +91,7 @@ def test_entropy_and_information_gain(seed):
         inside = np.isin(np.arange(len(y)), sorted(concept.extent))
         assert math.isclose(entropies[i], entropy(y[inside]), abs_tol=1e-12)
         share = inside.mean()
-        expected = entropy(y) - (
-            share * entropy(y[inside]) + (1 - share) * entropy(y[~inside])
-        )
+        expected = entropy(y) - (share * entropy(y[inside]) + (1 - share) * entropy(y[~inside]))
         assert math.isclose(gains[i], expected, abs_tol=1e-12)
 
     with pytest.raises(ValueError, match="one label per object"):
@@ -171,10 +169,10 @@ def test_estimator_iceberg_features():
 @pytest.mark.parametrize(
     "incidence, width, height, incomparable",
     [
-        (np.eye(3), 3, 3, 3),                    # M3: top, three atoms, bottom
-        (np.tril(np.ones((4, 4))), 1, 4, 0),     # a chain of four concepts
-        (1 - np.eye(4), 6, 5, 55),               # the Boolean lattice 2^4
-        (np.ones((1, 1)), 1, 1, 0),              # a single concept
+        (np.eye(3), 3, 3, 3),  # M3: top, three atoms, bottom
+        (np.tril(np.ones((4, 4))), 1, 4, 0),  # a chain of four concepts
+        (1 - np.eye(4), 6, 5, 55),  # the Boolean lattice 2^4
+        (np.ones((1, 1)), 1, 1, 0),  # a single concept
     ],
 )
 def test_order_indices_on_known_lattices(incidence, width, height, incomparable):
@@ -199,8 +197,9 @@ def test_concept_levels_count_the_longest_chain_below():
 def test_order_indices_on_iceberg_lattices():
     from conceptflow.metrics import concept_levels, lattice_height, lattice_width
 
-    lattice = ConceptLattice.from_context(FormalContext.from_array(1 - np.eye(4, dtype=int)),
-                                          min_support=2)
+    lattice = ConceptLattice.from_context(
+        FormalContext.from_array(1 - np.eye(4, dtype=int)), min_support=2
+    )
     # Concepts with at least two objects of 2^4: top, 4 coatoms, 6 middle ones.
     assert lattice_width(lattice) == 6 and lattice_height(lattice) == 3
     assert sorted(concept_levels(lattice).tolist()) == [1] * 6 + [2] * 4 + [3]

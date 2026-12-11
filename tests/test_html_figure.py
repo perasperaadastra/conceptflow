@@ -1,4 +1,3 @@
-
 import pytest
 
 from conceptflow.visualization import HTMLFigure

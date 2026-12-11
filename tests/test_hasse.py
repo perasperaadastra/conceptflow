@@ -51,9 +51,7 @@ def test_hasse_edges_are_deterministically_ordered():
 
 def test_lattice_edges_and_neighbours_are_cached():
     rng = np.random.default_rng(1)
-    lattice = ConceptLattice.from_context(
-        FormalContext.from_array(rng.random((12, 7)) < 0.5)
-    )
+    lattice = ConceptLattice.from_context(FormalContext.from_array(rng.random((12, 7)) < 0.5))
 
     assert lattice.edges is lattice.edges
 

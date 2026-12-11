@@ -69,9 +69,7 @@ def check_binary_context_input(X) -> FormalContext:
             )
         if any(isinstance(cell, complex) for cell in cells):
             raise ValueError("Complex data not supported")
-        if any(
-            isinstance(cell, (float, np.floating)) and not np.isfinite(cell) for cell in cells
-        ):
+        if any(isinstance(cell, (float, np.floating)) and not np.isfinite(cell) for cell in cells):
             raise ValueError("Input contains infinity or a value too large.")
         if any(isinstance(cell, (str, bytes)) for cell in cells):
             # Strings such as "x" / ".": read cell by cell, as FormalContext
@@ -86,26 +84,22 @@ def check_binary_context_input(X) -> FormalContext:
 
     if array.ndim != 2:
         raise ValueError(
-            "Reshape your data: expected 2D array, got %dD array instead."
-            % array.ndim
+            "Reshape your data: expected 2D array, got %dD array instead." % array.ndim
         )
 
     if array.shape[0] == 0:
         raise ValueError(
-            "0 sample(s) (shape=%s) while a minimum of 1 is required."
-            % str(array.shape)
+            "0 sample(s) (shape=%s) while a minimum of 1 is required." % str(array.shape)
         )
 
     if array.ndim == 2 and array.shape[1] == 0:
         raise ValueError(
-            "0 feature(s) (shape=%s) while a minimum of 1 is required."
-            % str(array.shape)
+            "0 feature(s) (shape=%s) while a minimum of 1 is required." % str(array.shape)
         )
 
     if not np.isfinite(array).all():
         raise ValueError(
-            "Input contains NaN, infinity or a value too large for "
-            "dtype('%s')." % array.dtype
+            "Input contains NaN, infinity or a value too large for dtype('%s')." % array.dtype
         )
 
     return FormalContext.from_array(array)

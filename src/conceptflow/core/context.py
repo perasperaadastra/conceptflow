@@ -193,8 +193,7 @@ class FormalContext:
             incidence = np.zeros(expected_shape, dtype=bool)
         if incidence.shape != expected_shape:
             raise ValueError(
-                "Incidence matrix has shape "
-                f"{incidence.shape}, but expected {expected_shape}."
+                f"Incidence matrix has shape {incidence.shape}, but expected {expected_shape}."
             )
 
         # Read-only, so the context cannot change after creation (its hash
@@ -314,7 +313,8 @@ class FormalContext:
                     hint = (
                         f" Integers are positions; for the {kind} named '{item}', "
                         f"pass the string '{item}'."
-                        if str(item) in index_of else ""
+                        if str(item) in index_of
+                        else ""
                     )
                     raise IndexError(
                         f"{kind} index {item} is out of range for {size} {kind}s.{hint}"
@@ -416,9 +416,7 @@ class FormalContext:
     def remove_attributes(self, attributes: Iterable[int | str]) -> "FormalContext":
         """A copy without the given attributes."""
         drop = set(self._resolve_attribute_indices(attributes))
-        return self.subcontext(
-            attributes=[j for j in range(self.n_attributes) if j not in drop]
-        )
+        return self.subcontext(attributes=[j for j in range(self.n_attributes) if j not in drop])
 
     def add_objects(self, names: Iterable[str], rows) -> "FormalContext":
         """
@@ -457,6 +455,7 @@ class FormalContext:
         Each argument is a mapping (old name -> new name; names not in it are
         kept) or a function applied to every name.
         """
+
         def renamed(names, how):
             if how is None:
                 return names
@@ -481,7 +480,4 @@ class FormalContext:
         )
 
     def __repr__(self) -> str:
-        return (
-            f"FormalContext(n_objects={self.n_objects}, "
-            f"n_attributes={self.n_attributes})"
-        )
+        return f"FormalContext(n_objects={self.n_objects}, n_attributes={self.n_attributes})"

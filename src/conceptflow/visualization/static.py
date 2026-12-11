@@ -31,9 +31,7 @@ def _require_matplotlib():
     try:
         import matplotlib.pyplot as plt
     except ImportError as exc:
-        raise ImportError(
-            "Static figures need matplotlib: `pip install matplotlib`."
-        ) from exc
+        raise ImportError("Static figures need matplotlib: `pip install matplotlib`.") from exc
     return plt
 
 
@@ -163,9 +161,7 @@ def _lattice_positions(graph_data: GraphData):
 
     from conceptflow.visualization.graph_data import needs_rotation
 
-    positions = {
-        node.node_id: _math_coordinates(node.x, node.y) for node in graph_data.nodes
-    }
+    positions = {node.node_id: _math_coordinates(node.x, node.y) for node in graph_data.nodes}
     if not needs_rotation(graph_data):
         return graph_data, positions
     by_size = sorted(graph_data.nodes, key=lambda n: n.metadata["extent_size"])
@@ -204,9 +200,7 @@ def render_lattice_matplotlib(
 
     graph_data, positions = _lattice_positions(graph_data)
 
-    segments = [
-        (positions[edge.source], positions[edge.target]) for edge in graph_data.edges
-    ]
+    segments = [(positions[edge.source], positions[edge.target]) for edge in graph_data.edges]
     ax.add_collection(LineCollection(segments, colors=_LINE_COLOR, linewidths=0.8, zorder=1))
 
     xs = [positions[node.node_id][0] for node in graph_data.nodes]
@@ -224,17 +218,28 @@ def render_lattice_matplotlib(
         if show_attribute_labels and attributes_at[node.node_id]:
             ax.annotate(
                 _join_labels(sorted(attributes_at[node.node_id]), max_label_items),
-                (x, y), xytext=(0, offset), textcoords="offset points",
-                ha="center", va="bottom", fontsize=font_size,
-                color=_ATTRIBUTE_COLOR, bbox=_LABEL_BOX,
+                (x, y),
+                xytext=(0, offset),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontsize=font_size,
+                color=_ATTRIBUTE_COLOR,
+                bbox=_LABEL_BOX,
                 parse_math=False,
             )
         if show_object_labels and objects_at[node.node_id]:
             names = sorted(format_object(name) for name in objects_at[node.node_id])
             ax.annotate(
                 _join_labels(names, max_label_items),
-                (x, y), xytext=(0, -offset), textcoords="offset points",
-                ha="center", va="top", fontsize=font_size, color=_OBJECT_COLOR, bbox=_LABEL_BOX,
+                (x, y),
+                xytext=(0, -offset),
+                textcoords="offset points",
+                ha="center",
+                va="top",
+                fontsize=font_size,
+                color=_OBJECT_COLOR,
+                bbox=_LABEL_BOX,
                 parse_math=False,
             )
 
@@ -266,8 +271,7 @@ def _normalized_template(template: dict[str, Any]) -> dict[str, tuple[float, flo
     cy = (min(ys) + max(ys)) / 2
     radius = max(math.hypot(x - cx, y - cy) for x, y in zip(xs, ys)) or 1.0
     return {
-        node_id: ((x - cx) / radius, (y - cy) / radius)
-        for node_id, (x, y) in positions.items()
+        node_id: ((x - cx) / radius, (y - cy) / radius) for node_id, (x, y) in positions.items()
     }
 
 
@@ -291,7 +295,7 @@ def _nested_geometry(data: dict[str, Any]) -> dict[str, Any]:
 
     # Scale outer coordinates so neighbouring circles never overlap.
     points = list(outer_positions.values())
-    distances = [math.dist(p, q) for i, p in enumerate(points) for q in points[i + 1:]]
+    distances = [math.dist(p, q) for i, p in enumerate(points) for q in points[i + 1 :]]
     bubble = 1.0
     spread = (2.6 * bubble / min(distances)) if distances and min(distances) > 0 else 1.0
     centers = {nid: (x * spread, y * spread) for nid, (x, y) in outer_positions.items()}
@@ -374,18 +378,32 @@ def render_nested_matplotlib(
 
         if show_attribute_labels and node["new_attrs"]:
             ax.annotate(
-                _join_labels(node["new_attrs"], max_label_items), (cx, cy + bubble),
-                xytext=(0, 3), textcoords="offset points", ha="center", va="bottom",
-                fontsize=font_size, color=_ATTRIBUTE_COLOR, bbox=_LABEL_BOX, zorder=5,
+                _join_labels(node["new_attrs"], max_label_items),
+                (cx, cy + bubble),
+                xytext=(0, 3),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontsize=font_size,
+                color=_ATTRIBUTE_COLOR,
+                bbox=_LABEL_BOX,
+                zorder=5,
                 parse_math=False,
             )
 
         if not template:
             if show_object_labels and node["new_objects"]:
                 ax.annotate(
-                    _join_labels(node["new_objects"], max_label_items), (cx, cy - bubble),
-                    xytext=(0, -3), textcoords="offset points", ha="center", va="top",
-                    fontsize=font_size, color=_OBJECT_COLOR, bbox=_LABEL_BOX, zorder=5,
+                    _join_labels(node["new_objects"], max_label_items),
+                    (cx, cy - bubble),
+                    xytext=(0, -3),
+                    textcoords="offset points",
+                    ha="center",
+                    va="top",
+                    fontsize=font_size,
+                    color=_OBJECT_COLOR,
+                    bbox=_LABEL_BOX,
+                    zorder=5,
                     parse_math=False,
                 )
             continue
@@ -394,17 +412,22 @@ def render_nested_matplotlib(
         ax.add_collection(
             LineCollection(
                 [(place[e["source"]], place[e["target"]]) for e in template["edges"]],
-                colors=_LINE_COLOR, linewidths=0.5, zorder=3,
+                colors=_LINE_COLOR,
+                linewidths=0.5,
+                zorder=3,
             )
         )
 
         filled = set(node["filled_inner"])
         for iid, (x, y) in place.items():
             ax.scatter(
-                [x], [y], s=inner_node_size,
+                [x],
+                [y],
+                s=inner_node_size,
                 facecolors=_FILLED_COLOR if iid in filled else "white",
                 edgecolors=_FILLED_COLOR if iid in filled else _LINE_COLOR,
-                linewidths=0.6, zorder=4,
+                linewidths=0.6,
+                zorder=4,
             )
 
         if show_attribute_labels and node["id"] == top_id:
@@ -412,9 +435,16 @@ def render_nested_matplotlib(
                 if inode["new_attrs"]:
                     x, y = place[inode["id"]]
                     ax.annotate(
-                        _join_labels(inode["new_attrs"], max_label_items), (x, y),
-                        xytext=(0, 3), textcoords="offset points", ha="center", va="bottom",
-                        fontsize=font_size * 0.8, color=_ATTRIBUTE_COLOR, bbox=_LABEL_BOX, zorder=5,
+                        _join_labels(inode["new_attrs"], max_label_items),
+                        (x, y),
+                        xytext=(0, 3),
+                        textcoords="offset points",
+                        ha="center",
+                        va="bottom",
+                        fontsize=font_size * 0.8,
+                        color=_ATTRIBUTE_COLOR,
+                        bbox=_LABEL_BOX,
+                        zorder=5,
                         parse_math=False,
                     )
 
@@ -423,9 +453,16 @@ def render_nested_matplotlib(
                 if cnode["new_objects"]:
                     x, y = place[cnode["id"]]
                     ax.annotate(
-                        _join_labels(cnode["new_objects"], max_label_items), (x, y),
-                        xytext=(0, -3), textcoords="offset points", ha="center", va="top",
-                        fontsize=font_size * 0.8, color=_OBJECT_COLOR, bbox=_LABEL_BOX, zorder=5,
+                        _join_labels(cnode["new_objects"], max_label_items),
+                        (x, y),
+                        xytext=(0, -3),
+                        textcoords="offset points",
+                        ha="center",
+                        va="top",
+                        fontsize=font_size * 0.8,
+                        color=_OBJECT_COLOR,
+                        bbox=_LABEL_BOX,
+                        zorder=5,
                         parse_math=False,
                     )
 

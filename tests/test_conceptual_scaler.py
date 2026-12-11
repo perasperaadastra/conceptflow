@@ -211,23 +211,25 @@ def test_conceptual_scaler_pipeline_with_lattice():
         index=["g1", "g2", "g3"],
     )
 
-    pipe = Pipeline([
-        (
-            "scaling",
-            ConceptualScaler(
-                scales=[
-                    NominalScale("color"),
-                    OrdinalScale(
-                        "risk",
-                        levels=["low", "medium", "high"],
-                        mode="ge",
-                    ),
-                ],
-                output="context",
+    pipe = Pipeline(
+        [
+            (
+                "scaling",
+                ConceptualScaler(
+                    scales=[
+                        NominalScale("color"),
+                        OrdinalScale(
+                            "risk",
+                            levels=["low", "medium", "high"],
+                            mode="ge",
+                        ),
+                    ],
+                    output="context",
+                ),
             ),
-        ),
-        ("lattice", ConceptLatticeEstimator(algorithm="nextclosure")),
-    ])
+            ("lattice", ConceptLatticeEstimator(algorithm="nextclosure")),
+        ]
+    )
 
     pipe.fit(df)
 
@@ -235,6 +237,7 @@ def test_conceptual_scaler_pipeline_with_lattice():
 
     assert len(lattice_step.concepts_) > 0
     assert lattice_step.context_.n_objects == 3
+
 
 def test_conceptual_scaler_get_feature_names_out():
     df = pd.DataFrame(
@@ -276,6 +279,7 @@ def test_conceptual_scaler_get_feature_names_out_validates_input_features():
     with pytest.raises(ValueError):
         scaler.get_feature_names_out(["wrong"])
 
+
 def test_conceptual_scaler_set_output_pandas():
     df = pd.DataFrame(
         {"color": ["red", "blue"]},
@@ -298,7 +302,6 @@ def test_conceptual_scaler_set_output_pandas():
     ]
 
 
-
 def test_conceptual_scaler_output_sparse():
     df = pd.DataFrame(
         {"color": ["red", "blue"]},
@@ -315,6 +318,7 @@ def test_conceptual_scaler_output_sparse():
     assert sparse.issparse(out)
     assert out.shape == (2, 2)
     assert out.dtype == bool
+
 
 # ---------------------------------------------------------------------------
 # Missing values
@@ -348,9 +352,7 @@ def test_missing_values_raise_at_transform_time():
 
 
 def test_missing_values_never_become_vocabulary():
-    scaler = ConceptualScaler(scales=MISSING_SCALES, missing="false").fit(
-        make_missing_df()
-    )
+    scaler = ConceptualScaler(scales=MISSING_SCALES, missing="false").fit(make_missing_df())
 
     assert list(scaler.get_feature_names_out()) == [
         "color=blue",
@@ -407,9 +409,9 @@ def test_missing_policy_validation():
         ConceptualScaler(scales=MISSING_SCALES, missing="drop").fit(make_missing_df())
 
     with pytest.raises(ValueError, match="sparse"):
-        ConceptualScaler(
-            scales=MISSING_SCALES, output="sparse", missing="unknown"
-        ).fit(make_missing_df())
+        ConceptualScaler(scales=MISSING_SCALES, output="sparse", missing="unknown").fit(
+            make_missing_df()
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -428,7 +430,10 @@ def test_handle_unknown_ignore_for_learned_vocabularies():
     scaler = ConceptualScaler(scales, output="dataframe", handle_unknown="ignore")
     out = scaler.fit(train).transform(test)
     assert out.iloc[0].to_dict() == {
-        "color=blue": False, "color=red": False, "color!=blue": True, "color!=red": True,
+        "color=blue": False,
+        "color=red": False,
+        "color!=blue": True,
+        "color!=red": True,
     }
     assert out.iloc[1]["color=red"] and not out.iloc[1]["color!=red"]
 

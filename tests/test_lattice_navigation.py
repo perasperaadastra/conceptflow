@@ -38,15 +38,11 @@ def test_object_and_attribute_concepts(seed):
     lattice = ConceptLattice.from_context(ctx)
 
     for g, name in enumerate(ctx.objects):
-        expected = min(
-            (c for c in lattice.concepts if g in c.extent), key=lambda c: len(c.extent)
-        )
+        expected = min((c for c in lattice.concepts if g in c.extent), key=lambda c: len(c.extent))
         assert lattice.object_concept(g) == expected == lattice.object_concept(name)
 
     for m, name in enumerate(ctx.attributes):
-        expected = max(
-            (c for c in lattice.concepts if m in c.intent), key=lambda c: len(c.extent)
-        )
+        expected = max((c for c in lattice.concepts if m in c.intent), key=lambda c: len(c.extent))
         assert lattice.attribute_concept(m) == expected == lattice.attribute_concept(name)
 
 
@@ -64,9 +60,7 @@ def test_atoms_coatoms_and_principal_sets(seed):
 
 
 def test_concept_from_objects_and_attributes():
-    ctx = FormalContext.from_array(
-        [[1, 1, 0], [1, 0, 1], [1, 1, 1]], attributes=["a", "b", "c"]
-    )
+    ctx = FormalContext.from_array([[1, 1, 0], [1, 0, 1], [1, 1, 1]], attributes=["a", "b", "c"])
     lattice = ConceptLattice.from_context(ctx)
 
     concept = lattice.concept_from_attributes(["b"])

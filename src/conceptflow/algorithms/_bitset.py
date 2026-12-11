@@ -83,9 +83,7 @@ class BitsetContext:
         self.all_objects = (1 << self.n_objects) - 1
         self.all_attributes = (1 << self.n_attributes) - 1
         self.rows = [from_indices(np.flatnonzero(row).tolist()) for row in incidence]
-        self.columns = [
-            from_indices(np.flatnonzero(column).tolist()) for column in incidence.T
-        ]
+        self.columns = [from_indices(np.flatnonzero(column).tolist()) for column in incidence.T]
 
     def extent(self, attributes: int) -> int:
         """B' for an attribute bitset B."""

@@ -10,11 +10,13 @@ from conceptflow.cluster import ConceptLattice, ConceptLatticeEstimator
 
 
 def test_concept_lattice_estimator_fits_numpy_array():
-    X = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    X = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     model = ConceptLatticeEstimator(algorithm="nextclosure")
     model.fit(X)
@@ -47,15 +49,19 @@ def test_concept_lattice_estimator_fits_dataframe():
 
 
 def test_concept_lattice_estimator_works_in_pipeline_as_final_step():
-    X = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    X = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
-    pipe = Pipeline([
-        ("lattice", ConceptLatticeEstimator(algorithm="nextclosure")),
-    ])
+    pipe = Pipeline(
+        [
+            ("lattice", ConceptLatticeEstimator(algorithm="nextclosure")),
+        ]
+    )
 
     pipe.fit(X)
 
@@ -79,11 +85,13 @@ def test_invalid_algorithm_raises_error():
 
 
 def test_concept_lattice_estimator_supports_closebyone():
-    X = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    X = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     model = ConceptLatticeEstimator(algorithm="closebyone")
     model.fit(X)

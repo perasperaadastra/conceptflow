@@ -139,8 +139,7 @@ def html_page_layout(width, height) -> dict:
     if isinstance(width, str):
         container = "width: 100%;"
         layout = (
-            f"{_BESIDE}\n"
-            f"  @media (max-width: {PANEL_BESIDE_FROM - 0.02}px) {{\n  {_BELOW}\n  }}"
+            f"{_BESIDE}\n  @media (max-width: {PANEL_BESIDE_FROM - 0.02}px) {{\n  {_BELOW}\n  }}"
         )
     else:
         container = f"width: {width}px; max-width: 100%; margin: 0 auto;"

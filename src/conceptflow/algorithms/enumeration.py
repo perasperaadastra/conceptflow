@@ -37,9 +37,7 @@ def powerset(items: Iterable[int]) -> Iterable[tuple[int, ...]]:
     Yield all subsets of the given iterable.
     """
     items = list(items)
-    return chain.from_iterable(
-        combinations(items, r) for r in range(len(items) + 1)
-    )
+    return chain.from_iterable(combinations(items, r) for r in range(len(items) + 1))
 
 
 def enumerate_concepts_bruteforce(context: FormalContext) -> list[Concept]:
@@ -321,10 +319,12 @@ def _size_order(concept: Concept):
 
 def _lectic_order(n_attributes: int):
     """NextClosure's order: intents compared as bit strings, attribute 0 first."""
+
     def key(concept: Concept) -> int:
         return sum(1 << (n_attributes - 1 - m) for m in concept.intent)
 
     return key
+
 
 def _resolve_min_support(min_support: int | float | None, n_objects: int) -> int:
     """Turn an absolute (int) or relative (float) support into an object count."""
@@ -391,6 +391,4 @@ def enumerate_concepts(
     if method == "closebyone":
         return enumerate_concepts_closebyone(context, _guard=guard)
 
-    raise RuntimeError(
-        f'Algorithm "{method}" was normalized but has no implementation.'
-    )
+    raise RuntimeError(f'Algorithm "{method}" was normalized but has no implementation.')

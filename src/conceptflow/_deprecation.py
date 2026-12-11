@@ -19,8 +19,7 @@ _PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__)) + os.sep
 def warn_deprecated(old: str, new: str, removal: str, stacklevel: int = 3) -> None:
     """Warn that ``old`` is deprecated in favour of ``new`` until ``removal``."""
     warnings.warn(
-        f"{old} is deprecated; use {new} instead. It will be removed in "
-        f"ConceptFlow {removal}.",
+        f"{old} is deprecated; use {new} instead. It will be removed in ConceptFlow {removal}.",
         DeprecationWarning,
         stacklevel=stacklevel,
     )

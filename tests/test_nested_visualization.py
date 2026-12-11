@@ -63,9 +63,7 @@ def make_expanded_view(mvc=None):
     )
 
     candidate = next(
-        concept
-        for concept in root.lattice.concepts
-        if 0 < len(concept.extent) < len(mvc.objects)
+        concept for concept in root.lattice.concepts if 0 < len(concept.extent) < len(mvc.objects)
     )
 
     builder.expand(
@@ -167,11 +165,7 @@ def test_nested_data_contains_child_data():
     root = make_expanded_view()
     data = exploration_view_to_nested_data(root)
 
-    child_nodes = [
-        node
-        for node in data["nodes"]
-        if node["has_child"]
-    ]
+    child_nodes = [node for node in data["nodes"] if node["has_child"]]
 
     assert len(child_nodes) == 1
 
@@ -186,11 +180,7 @@ def test_nested_data_child_has_own_nodes_and_edges():
     root = make_expanded_view()
     data = exploration_view_to_nested_data(root)
 
-    child = next(
-        node["child"]
-        for node in data["nodes"]
-        if node["has_child"]
-    )
+    child = next(node["child"] for node in data["nodes"] if node["has_child"])
 
     assert len(child["nodes"]) > 0
     assert isinstance(child["edges"], list)
@@ -200,11 +190,7 @@ def test_nested_data_child_metadata_n_children_zero():
     root = make_expanded_view()
     data = exploration_view_to_nested_data(root)
 
-    child = next(
-        node["child"]
-        for node in data["nodes"]
-        if node["has_child"]
-    )
+    child = next(node["child"] for node in data["nodes"] if node["has_child"])
 
     assert child["metadata"]["n_children"] == 0
 

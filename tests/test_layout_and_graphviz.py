@@ -118,15 +118,15 @@ def test_keeping_edges_off_nodes_moves_nodes_only_sideways():
     from conceptflow.datasets import load_context
     from conceptflow.visualization import _clearance
 
-    graph_data = layered_layout(lattice_to_graph_data(
-        ConceptLattice.from_context(load_context("animals_en"))
-    ))
+    graph_data = layered_layout(
+        lattice_to_graph_data(ConceptLattice.from_context(load_context("animals_en")))
+    )
     limit = _clearance.MAX_NODES
     try:
         _clearance.MAX_NODES = 0
-        plain = layered_layout(lattice_to_graph_data(
-            ConceptLattice.from_context(load_context("animals_en"))
-        ))
+        plain = layered_layout(
+            lattice_to_graph_data(ConceptLattice.from_context(load_context("animals_en")))
+        )
     finally:
         _clearance.MAX_NODES = limit
     assert _edges_through_nodes(plain)  # the case the step exists for
@@ -150,11 +150,20 @@ def test_label_fallback_never_contradicts_the_lattice_labels(seed, min_support):
     )
     lattice = ConceptLattice.from_context(context, min_support=min_support)
     graph_data = lattice_to_graph_data(lattice)
-    stripped = replace(graph_data, nodes=[
-        replace(node, metadata={k: v for k, v in node.metadata.items()
-                                if k not in ("attribute_labels", "object_labels")})
-        for node in graph_data.nodes
-    ])
+    stripped = replace(
+        graph_data,
+        nodes=[
+            replace(
+                node,
+                metadata={
+                    k: v
+                    for k, v in node.metadata.items()
+                    if k not in ("attribute_labels", "object_labels")
+                },
+            )
+            for node in graph_data.nodes
+        ],
+    )
     stored_attributes, stored_objects = _reduced_labels(graph_data)
     derived_attributes, derived_objects = _reduced_labels(stripped)
     for node in graph_data.nodes:

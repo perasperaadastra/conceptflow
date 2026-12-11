@@ -17,10 +17,12 @@ from conceptflow.io import read_cxt, write_cxt
 
 def main():
     context = cf.FormalContext.from_array(
-        np.array([
-            [1, 0, 1],
-            [0, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 0, 1],
+                [0, 1, 1],
+            ]
+        ),
         objects=["g1", "g2"],
         attributes=["m1", "m2", "m3"],
     )

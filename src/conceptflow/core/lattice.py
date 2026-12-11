@@ -137,9 +137,7 @@ class ConceptLattice:
         """
         Hasse diagram edges as ``(lower, upper)`` pairs.
         """
-        return compute_hasse_edges(
-            self.concepts, context=self.context, upset=self.is_iceberg
-        )
+        return compute_hasse_edges(self.concepts, context=self.context, upset=self.is_iceberg)
 
     @cached_property
     def _upper_neighbours(self) -> dict[Concept, frozenset[Concept]]:
@@ -212,9 +210,7 @@ class ConceptLattice:
                     f"lattice's min_support={self.min_support}, so it is not in "
                     "the lattice."
                 ) from None
-            raise ValueError(
-                f"The {what} is not among this lattice's concepts."
-            ) from None
+            raise ValueError(f"The {what} is not among this lattice's concepts.") from None
 
     def concept_from_objects(self, objects: Iterable[int | str]) -> Concept:
         """

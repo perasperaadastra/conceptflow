@@ -41,8 +41,10 @@ def as_names(lattice):
     """Concepts as (object names, attribute names), comparable across libraries."""
     context = lattice.context
     return {
-        (frozenset(context.objects[i] for i in c.extent),
-         frozenset(context.attributes[j] for j in c.intent))
+        (
+            frozenset(context.objects[i] for i in c.extent),
+            frozenset(context.attributes[j] for j in c.intent),
+        )
         for c in lattice.concepts
     }
 
@@ -156,7 +158,8 @@ def concepts_lattice():
 
     def build(context):
         theirs = concepts.Context(
-            list(context.objects), list(context.attributes),
+            list(context.objects),
+            list(context.attributes),
             np.asarray(context.incidence).tolist(),
         )
         return theirs, theirs.lattice
@@ -172,7 +175,8 @@ def test_concepts_covers_meets_and_joins_agree_with_concepts(concepts_lattice, s
     assert {(frozenset(c.extent), frozenset(c.intent)) for c in theirs} == as_names(lattice)
     their_covers = {
         (frozenset(lower.extent), frozenset(c.extent))
-        for c in theirs for lower in c.lower_neighbors
+        for c in theirs
+        for lower in c.lower_neighbors
     }
     assert their_covers == named_covers(lattice)
 
@@ -183,12 +187,8 @@ def test_concepts_covers_meets_and_joins_agree_with_concepts(concepts_lattice, s
             x, y = ours[frozenset(a.extent)], ours[frozenset(b.extent)]
             join = lattice.join(x, y)
             meet = lattice.meet(x, y)
-            assert frozenset(context.objects[g] for g in join.extent) == frozenset(
-                (a | b).extent
-            )
-            assert frozenset(context.objects[g] for g in meet.extent) == frozenset(
-                (a & b).extent
-            )
+            assert frozenset(context.objects[g] for g in join.extent) == frozenset((a | b).extent)
+            assert frozenset(context.objects[g] for g in meet.extent) == frozenset((a & b).extent)
 
 
 @pytest.mark.parametrize("seed", range(10))
@@ -258,8 +258,7 @@ def test_intents_and_covers_agree_with_caspailleur(seed):
     assert len(intents) == lattice.n_concepts
     # parents[i]: the smallest intents above intent i, i.e. its lower covers.
     their_covers = {
-        (intents[j], intents[i])
-        for i, row in enumerate(theirs["parents"]) for j in row.search(1)
+        (intents[j], intents[i]) for i, row in enumerate(theirs["parents"]) for j in row.search(1)
     }
     assert their_covers == {(lower.intent, upper.intent) for lower, upper in lattice.edges}
 
@@ -275,8 +274,10 @@ def test_keys_and_passkeys_agree_with_caspailleur(seed):
     }
     # Passkeys: the keys of the smallest size of their intent.
     assert {as_set(k): intents[i] for k, i in theirs["passkeys"].items()} == {
-        key: concept.intent for concept, keys in ours.items()
-        for key in keys if len(key) == min(map(len, keys))
+        key: concept.intent
+        for concept, keys in ours.items()
+        for key in keys
+        if len(key) == min(map(len, keys))
     }
 
 

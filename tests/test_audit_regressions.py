@@ -170,9 +170,7 @@ def test_scaler_pickled_without_missing_param_still_works():
 
 
 def test_exploration_builder_missing_hint_names_the_builder():
-    mvc = ManyValuedContext.from_dataframe(
-        pd.DataFrame({"c": ["x", None]}, index=["a", "b"])
-    )
+    mvc = ManyValuedContext.from_dataframe(pd.DataFrame({"c": ["x", None]}, index=["a", "b"]))
 
     with pytest.raises(ValueError, match="ExplorationBuilder") as info:
         ExplorationBuilder(mvc).root("r", [NominalScale("c")])
@@ -213,7 +211,7 @@ def test_dimflux_warns_on_large_lattices(monkeypatch):
         lambda context, timeout_ms: {c.extent: np.zeros(2) for c in lattice.concepts},
     )
 
-    with pytest.warns(UserWarning, match="layout=\"none\""):
+    with pytest.warns(UserWarning, match='layout="none"'):
         dimflux_layout.lattice_to_graph_data_dimflux(lattice)
 
 

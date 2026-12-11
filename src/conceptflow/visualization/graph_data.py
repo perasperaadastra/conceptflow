@@ -243,6 +243,7 @@ def lattice_to_graph_data(
         },
     )
 
+
 def needs_rotation(graph_data: GraphData) -> bool:
     """
     Whether a drawing should be rotated so its top concept is straight above

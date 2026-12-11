@@ -120,8 +120,9 @@ def incomplete_tables(draw, max_objects=4, max_attributes=4, max_unknown=6):
 
 
 def completions(table):
-    unknown = [(i, j) for i, j in itertools.product(*map(range, table.shape))
-               if table[i, j] is None]
+    unknown = [
+        (i, j) for i, j in itertools.product(*map(range, table.shape)) if table[i, j] is None
+    ]
     known = np.array([[cell == 1 for cell in row] for row in table], dtype=bool).reshape(
         table.shape
     )
@@ -282,14 +283,16 @@ def many_valued_data(draw):
     column = st.lists
     return pd.DataFrame(
         {
-            "color": draw(column(st.sampled_from(["red", "blue", "green"]),
-                                 min_size=n, max_size=n)),
-            "size": draw(column(st.sampled_from([0.0, 20.0, 33.0, 50.0, 66.0, 90.0]),
-                                min_size=n, max_size=n)),
-            "shape": draw(column(st.sampled_from(["round", "square", "oval"]),
-                                 min_size=n, max_size=n)),
-            "grade": draw(column(st.sampled_from(["low", "mid", "high"]),
-                                 min_size=n, max_size=n)),
+            "color": draw(
+                column(st.sampled_from(["red", "blue", "green"]), min_size=n, max_size=n)
+            ),
+            "size": draw(
+                column(st.sampled_from([0.0, 20.0, 33.0, 50.0, 66.0, 90.0]), min_size=n, max_size=n)
+            ),
+            "shape": draw(
+                column(st.sampled_from(["round", "square", "oval"]), min_size=n, max_size=n)
+            ),
+            "grade": draw(column(st.sampled_from(["low", "mid", "high"]), min_size=n, max_size=n)),
         },
         index=[f"o{i}" for i in range(n)],
     )
@@ -345,8 +348,7 @@ def test_every_nested_level_is_one_nested_diagram(data, depth, last):
     expand_everything(builder, root, levels)
     nested = exploration_view_to_nested_data(root, timeout_ms=50)
     contexts = [
-        ConceptualScaler(scales=scales, output="context").fit_transform(data)
-        for scales in levels
+        ConceptualScaler(scales=scales, output="context").fit_transform(data) for scales in levels
     ]
     labels = []
     walk(nested["nodes"], 0, (), contexts, labels)

@@ -80,8 +80,9 @@ def _table(n, seed):
     size = rng.uniform(0, 10, n).round(1)
     shape = rng.choice(["round", "square"], n)
     label = ((colour == "red") & (size > 5)) | (shape == "square") & (colour == "blue")
-    table = pd.DataFrame({"colour": colour, "size": size, "shape": shape},
-                         index=[f"item{i}" for i in range(n)])
+    table = pd.DataFrame(
+        {"colour": colour, "size": size, "shape": shape}, index=[f"item{i}" for i in range(n)]
+    )
     return table, label.astype(int)
 
 
@@ -98,9 +99,9 @@ def test_raw_table_to_tuned_classifier_with_unseen_values():
         ConceptLatticeEstimator(select="stability"),
         LogisticRegression(max_iter=1000),
     )
-    search = GridSearchCV(
-        pipeline, {"conceptlatticeestimator__n_concepts": [5, 20]}, cv=3
-    ).fit(train, y_train)
+    search = GridSearchCV(pipeline, {"conceptlatticeestimator__n_concepts": [5, 20]}, cv=3).fit(
+        train, y_train
+    )
 
     assert search.best_params_["conceptlatticeestimator__n_concepts"] in (5, 20)
     assert search.best_score_ > 0.8  # the label is a simple rule of the attributes
@@ -126,5 +127,7 @@ def test_raw_table_to_rules_and_outliers():
     assert detector.predict(odd)[0] == -1
     assert detector.score_samples(odd)[0] < detector.score_samples(data).min()
     explanation = detector.explain(odd)
-    assert any("size>=7.5" in premise and "size>=5" in missing
-               for premise, missing in zip(explanation["premise"], explanation["missing"]))
+    assert any(
+        "size>=7.5" in premise and "size>=5" in missing
+        for premise, missing in zip(explanation["premise"], explanation["missing"])
+    )

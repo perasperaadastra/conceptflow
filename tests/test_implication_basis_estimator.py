@@ -11,12 +11,14 @@ from conceptflow.rules import ImplicationBasisEstimator
 def _two_of_three_context():
     # Only single attributes or all three ever co-occur, so any two
     # attributes together force the third.
-    return np.array([
-        [1, 1, 1],
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-    ])
+    return np.array(
+        [
+            [1, 1, 1],
+            [1, 0, 0],
+            [0, 1, 0],
+            [0, 0, 1],
+        ]
+    )
 
 
 def test_fits_numpy_array_and_exposes_implications():
@@ -25,9 +27,7 @@ def test_fits_numpy_array_and_exposes_implications():
     check_is_fitted(est, "implications_")
     assert len(est.get_implications()) == 3
 
-    rules = {
-        (imp.premise, imp.conclusion) for imp in est.get_implications()
-    }
+    rules = {(imp.premise, imp.conclusion) for imp in est.get_implications()}
     assert (frozenset({0, 1}), frozenset({2})) in rules
     assert (frozenset({0, 2}), frozenset({1})) in rules
     assert (frozenset({1, 2}), frozenset({0})) in rules

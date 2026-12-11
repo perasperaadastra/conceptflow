@@ -61,9 +61,7 @@ def _maximal_lower_extents(lattice: ConceptLattice) -> list[list[int]]:
     for concept in lattice.concepts:
         extent = from_indices(concept.extent)
         candidates = {
-            extent & bits.columns[m]
-            for m in range(bits.n_attributes)
-            if m not in concept.intent
+            extent & bits.columns[m] for m in range(bits.n_attributes) if m not in concept.intent
         }
         candidates.discard(extent)
 
@@ -133,9 +131,7 @@ def delta_measure(lattice: ConceptLattice) -> np.ndarray:
     """
     values = np.empty(lattice.n_concepts, dtype=int)
 
-    for i, (concept, lowers) in enumerate(
-        zip(lattice.concepts, _maximal_lower_extents(lattice))
-    ):
+    for i, (concept, lowers) in enumerate(zip(lattice.concepts, _maximal_lower_extents(lattice))):
         largest = max((lower.bit_count() for lower in lowers), default=0)
         values[i] = len(concept.extent) - largest
 
@@ -160,9 +156,7 @@ def stability_bounds(lattice: ConceptLattice) -> tuple[np.ndarray, np.ndarray]:
     lower = np.empty(lattice.n_concepts, dtype=float)
     upper = np.empty(lattice.n_concepts, dtype=float)
 
-    for i, (concept, lowers) in enumerate(
-        zip(lattice.concepts, _maximal_lower_extents(lattice))
-    ):
+    for i, (concept, lowers) in enumerate(zip(lattice.concepts, _maximal_lower_extents(lattice))):
         size = len(concept.extent)
         deltas = [size - extent.bit_count() for extent in lowers]
 
@@ -172,7 +166,7 @@ def stability_bounds(lattice: ConceptLattice) -> tuple[np.ndarray, np.ndarray]:
             lower[i] = upper[i] = 1.0
             continue
 
-        lower[i] = max(0.0, 1.0 - sum(2.0 ** -d for d in deltas))
+        lower[i] = max(0.0, 1.0 - sum(2.0**-d for d in deltas))
         upper[i] = 1.0 - 2.0 ** -min(deltas)
 
     return lower, upper
@@ -204,9 +198,7 @@ def concept_entropy(lattice: ConceptLattice, y) -> np.ndarray:
     per object of ``lattice.context``.
     """
     y = _check_labels(lattice, y)
-    return np.array(
-        [_label_entropy(y[sorted(concept.extent)]) for concept in lattice.concepts]
-    )
+    return np.array([_label_entropy(y[sorted(concept.extent)]) for concept in lattice.concepts])
 
 
 def concept_information_gain(lattice: ConceptLattice, y) -> np.ndarray:

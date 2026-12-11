@@ -73,9 +73,7 @@ class Reference:
 
     def intent(self, objects: int) -> int:
         """A': the attributes every object of A has."""
-        return sum(
-            1 << j for j, column in enumerate(self.columns) if column & objects == objects
-        )
+        return sum(1 << j for j, column in enumerate(self.columns) if column & objects == objects)
 
     def closure(self, attributes: int) -> int:
         return self.intent(self.extent(attributes))
@@ -114,15 +112,14 @@ class Reference:
     @staticmethod
     def covers(extents: list[int]) -> set[tuple[int, int]]:
         """(lower, upper) positions of the cover relation of extent inclusion."""
+
         def below(a, b):
             return a != b and a & b == a
 
         pairs = set()
         for i, a in enumerate(extents):
             for j, b in enumerate(extents):
-                if below(a, b) and not any(
-                    below(a, c) and below(c, b) for c in extents
-                ):
+                if below(a, b) and not any(below(a, c) and below(c, b) for c in extents):
                     pairs.add((i, j))
         return pairs
 
@@ -226,9 +223,7 @@ def named_contexts(draw, max_objects=5, max_attributes=5):
     incidence = draw(incidences(max_objects=max_objects, max_attributes=max_attributes))
     g, m = incidence.shape
     objects = draw(st.lists(names, min_size=g, max_size=g, unique=True), label="object names")
-    attributes = draw(
-        st.lists(names, min_size=m, max_size=m, unique=True), label="attribute names"
-    )
+    attributes = draw(st.lists(names, min_size=m, max_size=m, unique=True), label="attribute names")
     return FormalContext(objects=tuple(objects), attributes=tuple(attributes), incidence=incidence)
 
 

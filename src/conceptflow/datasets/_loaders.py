@@ -32,6 +32,9 @@ _MUSHROOM_URLS = (
 _MUSHROOM_SHA256 = "e65d082030501a3ebcbcd7c9f7c71aa9d28fdfff463bf4cf4716a3fe13ac360e"
 
 # Attribute names and value codes, from the data set's agaricus-lepiota.names.
+# The codes stay in rows next to their names; the formatter would put every
+# one of them on its own line.
+# fmt: off
 _MUSHROOM_ATTRIBUTES: dict[str, dict[str, str]] = {
     "class": {"e": "edible", "p": "poisonous"},
     "cap-shape": {
@@ -89,6 +92,7 @@ _MUSHROOM_ATTRIBUTES: dict[str, dict[str, str]] = {
         "u": "urban", "w": "waste", "d": "woods",
     },
 }
+# fmt: on
 
 
 def get_data_home(data_home: str | os.PathLike | None = None) -> Path:

@@ -162,3 +162,5 @@ jobs:
       # The ruff version from uv.lock, so CI and `uv run ruff` agree.
       - name: Lint
         run: uv run --no-sync ruff check src tests examples benchmarks .github/scripts
+      - name: Check the formatting
+        run: uv run --no-sync ruff format --check src tests examples benchmarks .github/scripts

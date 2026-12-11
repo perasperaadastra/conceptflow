@@ -47,8 +47,7 @@ def latex_escape(text: str) -> str:
     """Escape LaTeX special characters; newlines and other control
     characters become spaces (a blank line would end the paragraph)."""
     return "".join(
-        " " if ch.isspace() or ord(ch) < 32 else _LATEX_SPECIALS.get(ch, ch)
-        for ch in str(text)
+        " " if ch.isspace() or ord(ch) < 32 else _LATEX_SPECIALS.get(ch, ch) for ch in str(text)
     )
 
 
@@ -68,7 +67,7 @@ def latex_label(name: str) -> str:
     for match in LATEX_FRAGMENT.finditer(text):
         if match.group(0).startswith("\\sqrt") and not _math_safe(match.group(0)[6:-1]):
             continue  # stays text, escaped with what follows
-        parts.append(latex_escape(text[end:match.start()]))
+        parts.append(latex_escape(text[end : match.start()]))
         parts.append(f"${match.group(0)}$")
         end = match.end()
     parts.append(latex_escape(text[end:]))
@@ -216,7 +215,7 @@ def nested_data_to_tikz(
     radius = geometry["bubble"] * factor
 
     body = []
-    for (start, end) in geometry["outer_segments"]:
+    for start, end in geometry["outer_segments"]:
         (x1, y1), (x2, y2) = scale_point(start), scale_point(end)
         body.append(f"\\draw[outeredge] ({_fmt(x1)}, {_fmt(y1)}) -- ({_fmt(x2)}, {_fmt(y2)});")
 
@@ -284,9 +283,7 @@ class TikZFigure:
 
     def __init__(self, source: str):
         self.source = source
-        self._standalone = (
-            source if "\\documentclass" in source else standalone_document(source)
-        )
+        self._standalone = source if "\\documentclass" in source else standalone_document(source)
 
     def __str__(self) -> str:
         return self.source

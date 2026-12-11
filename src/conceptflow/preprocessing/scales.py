@@ -319,10 +319,7 @@ class OrdinalScale(Scale):
 
         self.levels = list(levels)
         self.mode = mode
-        self._rank = {
-            level: i
-            for i, level in enumerate(self.levels)
-        }
+        self._rank = {level: i for i, level in enumerate(self.levels)}
 
     def binary_attributes(self, mvc) -> list[str]:
         if self.mode == "ge":
@@ -339,7 +336,7 @@ class OrdinalScale(Scale):
     def encode_value(self, value: Any, mvc) -> dict[str, bool]:
         if value not in self._rank:
             raise ValueError(
-                f'Value {value!r} is not part of the declared levels '
+                f"Value {value!r} is not part of the declared levels "
                 f'for attribute "{self.source_attribute}".'
             )
 
@@ -357,10 +354,7 @@ class OrdinalScale(Scale):
                 for level in self.levels
             }
 
-        return {
-            f"{self.source_attribute}={level}": value == level
-            for level in self.levels
-        }
+        return {f"{self.source_attribute}={level}": value == level for level in self.levels}
 
 
 class ThresholdScale(Scale):
@@ -417,7 +411,7 @@ class ThresholdScale(Scale):
                 warn_deprecated_usage(
                     f"ThresholdScale threshold {threshold!r} is deprecated: thresholds "
                     "must be numbers (or other values ordered like numbers, such as "
-                    "dates). Strings are compared letter by letter (\"10\" < \"9\"), "
+                    'dates). Strings are compared letter by letter ("10" < "9"), '
                     "booleans are not thresholds, and no value is >= NaN. Such "
                     f"thresholds will raise a ValueError in ConceptFlow {NEXT_REMOVAL}."
                 )
@@ -428,9 +422,7 @@ class ThresholdScale(Scale):
             raise ValueError("ThresholdScale thresholds must be unique.")
 
         if not isinstance(mode, str) or mode.lower() not in {"ge", "le", "both"}:
-            raise ValueError(
-                f'ThresholdScale mode must be "ge", "le" or "both", got {mode!r}.'
-            )
+            raise ValueError(f'ThresholdScale mode must be "ge", "le" or "both", got {mode!r}.')
 
         self.thresholds = sorted_thresholds
         self.mode = mode.lower()
@@ -482,9 +474,7 @@ class ThresholdScale(Scale):
                 or isinstance(quantile, bool)
                 or not 0 <= quantile <= 1
             ):
-                raise ValueError(
-                    f"Quantiles must be numbers between 0 and 1, got {quantile!r}."
-                )
+                raise ValueError(f"Quantiles must be numbers between 0 and 1, got {quantile!r}.")
         if len(set(quantiles)) != len(quantiles):
             raise ValueError("Quantiles must be unique.")
         try:
@@ -555,8 +545,7 @@ def _quantile_thresholds(scale: ThresholdScale, mvc) -> list[float]:
             "ConceptualScaler, or pass the data it should be fitted on."
         )
     values = [
-        value for value in mvc.column(scale.source_attribute).tolist()
-        if not is_missing(value)
+        value for value in mvc.column(scale.source_attribute).tolist() if not is_missing(value)
     ]
     if not values:
         raise ValueError(
@@ -570,8 +559,7 @@ def _quantile_thresholds(scale: ThresholdScale, mvc) -> list[float]:
                 "not a number, so quantile thresholds cannot be computed."
             )
 
-    computed = np.quantile(np.asarray(values, dtype=float), scale.quantiles,
-                           method=scale.method)
+    computed = np.quantile(np.asarray(values, dtype=float), scale.quantiles, method=scale.method)
     integers = all(isinstance(value, numbers.Integral) for value in values)
     thresholds: list[float] = []
     for threshold in computed.tolist():
@@ -620,10 +608,7 @@ class InterordinalScale(Scale):
             raise ValueError("InterordinalScale levels must be unique.")
 
         self.levels = list(levels)
-        self._rank = {
-            level: i
-            for i, level in enumerate(self.levels)
-        }
+        self._rank = {level: i for i, level in enumerate(self.levels)}
 
     def binary_attributes(self, mvc) -> list[str]:
         lower = [f"{self.source_attribute}<={level}" for level in self.levels]
@@ -636,7 +621,7 @@ class InterordinalScale(Scale):
     def encode_value(self, value: Any, mvc) -> dict[str, bool]:
         if value not in self._rank:
             raise ValueError(
-                f'Value {value!r} is not part of the declared levels '
+                f"Value {value!r} is not part of the declared levels "
                 f'for attribute "{self.source_attribute}".'
             )
 
@@ -748,9 +733,7 @@ class BiordinalScale(Scale):
             upper = _biordinal_list(upper, "upper")
             both = [value for value in lower if value in set(upper)]
             if both:
-                raise ValueError(
-                    f"BiordinalScale values {both} are in both lower and upper."
-                )
+                raise ValueError(f"BiordinalScale values {both} are in both lower and upper.")
             if levels is None:
                 levels = lower + upper
             elif not levels:
@@ -764,8 +747,7 @@ class BiordinalScale(Scale):
                 outside = [value for value in values if value not in self._rank]
                 if outside:
                     raise ValueError(
-                        f"BiordinalScale {part} values {outside} are not in "
-                        f"levels {self.levels}."
+                        f"BiordinalScale {part} values {outside} are not in levels {self.levels}."
                     )
             lower_cuts = sorted(lower, key=self._rank.__getitem__)
             upper_cuts = sorted(upper, key=self._rank.__getitem__)
@@ -793,16 +775,10 @@ class BiordinalScale(Scale):
             )
         for name in names.values():
             if not isinstance(name, str) or not name:
-                raise ValueError(
-                    f"BiordinalScale names must be non-empty strings, got {name!r}."
-                )
+                raise ValueError(f"BiordinalScale names must be non-empty strings, got {name!r}.")
 
-        lower_names = [
-            names.get(cut, f"{self.source_attribute}<={cut}") for cut in self.lower
-        ]
-        upper_names = [
-            names.get(cut, f"{self.source_attribute}>={cut}") for cut in self.upper
-        ]
+        lower_names = [names.get(cut, f"{self.source_attribute}<={cut}") for cut in self.lower]
+        upper_names = [names.get(cut, f"{self.source_attribute}>={cut}") for cut in self.upper]
         every_name = lower_names + upper_names
         if len(set(every_name)) != len(every_name):
             duplicates = sorted({name for name in every_name if every_name.count(name) > 1})
@@ -866,9 +842,7 @@ def _biordinal_thresholds(values: list[float] | None, name: str) -> list[float]:
             or isinstance(value, bool)
             or not math.isfinite(value)
         ):
-            raise ValueError(
-                f"BiordinalScale {name} must be finite numbers, got {value!r}."
-            )
+            raise ValueError(f"BiordinalScale {name} must be finite numbers, got {value!r}.")
     if len(set(values)) != len(values):
         raise ValueError(f"BiordinalScale {name} must be unique.")
     return sorted(values)
@@ -906,31 +880,21 @@ class GeneralScale(Scale):
             raise ValueError("GeneralScale requires a non-empty mapping.")
 
         normalized_mapping: dict[Any, frozenset[str]] = {
-            value: frozenset(attrs)
-            for value, attrs in mapping.items()
+            value: frozenset(attrs) for value, attrs in mapping.items()
         }
 
         if attribute_order is None:
             attribute_order = sorted(
-                {
-                    attr
-                    for attrs in normalized_mapping.values()
-                    for attr in attrs
-                },
+                {attr for attrs in normalized_mapping.values() for attr in attrs},
                 key=str,
             )
         else:
-            used_attributes = {
-                attr
-                for attrs in normalized_mapping.values()
-                for attr in attrs
-            }
+            used_attributes = {attr for attrs in normalized_mapping.values() for attr in attrs}
 
             missing = used_attributes - set(attribute_order)
             if missing:
                 raise ValueError(
-                    "attribute_order is missing attributes used in mapping: "
-                    f"{sorted(missing)}"
+                    f"attribute_order is missing attributes used in mapping: {sorted(missing)}"
                 )
 
         self.mapping = normalized_mapping
@@ -951,7 +915,4 @@ class GeneralScale(Scale):
 
         active_attributes = self.mapping[value]
 
-        return {
-            attr: attr in active_attributes
-            for attr in self.attribute_order
-        }
+        return {attr: attr in active_attributes for attr in self.attribute_order}

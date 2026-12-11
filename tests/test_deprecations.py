@@ -25,6 +25,7 @@ from conceptflow.preprocessing import ConceptualScaler, NominalScale, ThresholdS
 
 def deprecation(match):
     """Expect exactly one DeprecationWarning, reported for this file."""
+
     class Check:
         def __enter__(self):
             self.recorder = warnings.catch_warnings(record=True)
@@ -72,8 +73,9 @@ def test_a_string_of_attribute_names_warns():
         context = FormalContext.from_array([[1, 0]], attributes="xy")
     assert context.attributes == ("x", "y")
     with deprecation("single string as attribute names"):
-        IncompleteContext(objects=["g"], attributes="xy",
-                          certain=[[True, False]], unknown=[[False, True]])
+        IncompleteContext(
+            objects=["g"], attributes="xy", certain=[[True, False]], unknown=[[False, True]]
+        )
 
 
 def test_adding_names_as_a_string_warns():

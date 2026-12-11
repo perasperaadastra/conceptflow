@@ -108,8 +108,7 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
 
             if scale.source_attribute not in mvc.attributes:
                 raise KeyError(
-                    f'Scale refers to unknown source attribute '
-                    f'"{scale.source_attribute}".'
+                    f'Scale refers to unknown source attribute "{scale.source_attribute}".'
                 )
             scales.append(scale)
 
@@ -129,9 +128,9 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
         # ManyValuedContext or a DataFrame with string column names (as in
         # scikit-learn).
         self._fit_feature_names = mvc.attributes
-        self._input_features_by_name = isinstance(
-            X, ManyValuedContext
-        ) or has_string_feature_names(X)
+        self._input_features_by_name = isinstance(X, ManyValuedContext) or has_string_feature_names(
+            X
+        )
         self.feature_names_in_ = mvc.attributes
         self.n_features_in_ = mvc.n_attributes
         self.object_names_in_ = mvc.objects
@@ -163,9 +162,7 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
 
     def _validate_output_params(self) -> None:
         if self.output not in {"context", "dataframe", "array", "sparse"}:
-            raise ValueError(
-                'output must be one of "context", "dataframe", "array", or "sparse".'
-            )
+            raise ValueError('output must be one of "context", "dataframe", "array", or "sparse".')
 
         if self.missing not in {"error", "false", "unknown"}:
             raise ValueError('missing must be one of "error", "false", or "unknown".')
@@ -244,8 +241,8 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
             more = "" if len(missing_objects) <= 5 else f" and {len(missing_objects) - 5} more"
             raise ValueError(
                 f'Input contains NaN: attribute "{attribute}" has missing values for objects '
-                f"{shown}{more}. Pass missing=\"false\" to treat them as having "
-                "none of the scale's attributes, or missing=\"unknown\" to keep "
+                f'{shown}{more}. Pass missing="false" to treat them as having '
+                'none of the scale\'s attributes, or missing="unknown" to keep '
                 "them as unknown entries (IncompleteContext)."
             )
 
@@ -255,9 +252,7 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
 
         if isinstance(X, pd.DataFrame):
             if X.shape[0] == 0:
-                raise ValueError(
-                    f"0 sample(s) (shape={X.shape}) while a minimum of 1 is required."
-                )
+                raise ValueError(f"0 sample(s) (shape={X.shape}) while a minimum of 1 is required.")
             if X.shape[1] == 0:
                 raise ValueError(
                     f"0 feature(s) (shape={X.shape}) while a minimum of 1 is required."
@@ -283,14 +278,10 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
             raise ValueError("Complex data not supported by ConceptualScaler.")
 
         if arr.shape[0] == 0:
-            raise ValueError(
-                f"0 sample(s) (shape={arr.shape}) while a minimum of 1 is required."
-            )
+            raise ValueError(f"0 sample(s) (shape={arr.shape}) while a minimum of 1 is required.")
 
         if arr.shape[1] == 0:
-            raise ValueError(
-                f"0 feature(s) (shape={arr.shape}) while a minimum of 1 is required."
-            )
+            raise ValueError(f"0 feature(s) (shape={arr.shape}) while a minimum of 1 is required.")
 
         return ManyValuedContext.from_array(
             arr,
@@ -310,13 +301,8 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
                 ) from exc
 
         if len(set(attrs)) != len(attrs):
-            duplicates = sorted(
-                {attr for attr in attrs if attrs.count(attr) > 1}
-            )
-            raise ValueError(
-                "Duplicate scaled attribute names generated: "
-                f"{duplicates}"
-            )
+            duplicates = sorted({attr for attr in attrs if attrs.count(attr) > 1})
+            raise ValueError(f"Duplicate scaled attribute names generated: {duplicates}")
 
         return attrs
 
@@ -374,8 +360,7 @@ class ConceptualScaler(TransformerMixin, BaseEstimator):
             for attribute in attributes:
                 if attribute in columns:
                     raise ValueError(
-                        "Binary attribute name collision detected during scaling: "
-                        f"{[attribute]}"
+                        f"Binary attribute name collision detected during scaling: {[attribute]}"
                     )
                 columns[attribute] = [row.get(attribute, False) for row in rows]
 

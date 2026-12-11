@@ -110,9 +110,7 @@ class ConceptMembershipEncoder(TransformerMixin, BaseEstimator):
         self.context_ = lattice.context
         self.lattice_ = lattice
         self.concepts_ = lattice.concepts
-        self.feature_names_out_ = tuple(
-            concept.stable_id() for concept in self.concepts_
-        )
+        self.feature_names_out_ = tuple(concept.stable_id() for concept in self.concepts_)
         self.object_names_in_ = lattice.context.objects
         self.feature_names_in_ = lattice.context.attributes
         self.n_features_in_ = lattice.context.n_attributes
@@ -142,9 +140,7 @@ class ConceptMembershipEncoder(TransformerMixin, BaseEstimator):
         # contains that concept's intent -- the standard FCA notion of
         # concept membership, which generalizes correctly to objects the
         # lattice was never fit on.
-        data = contains_sets(
-            context.incidence, [concept.intent for concept in self.concepts_]
-        )
+        data = contains_sets(context.incidence, [concept.intent for concept in self.concepts_])
 
         output_df = pd.DataFrame(
             data,

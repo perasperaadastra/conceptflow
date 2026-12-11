@@ -39,6 +39,7 @@ Before proposing a change, run:
 ```bash
 uv run pytest                    # the test suite, including scikit-learn's estimator checks
 uv run ruff check src tests examples benchmarks .github/scripts
+uv run ruff format src tests examples benchmarks .github/scripts
 uv run mkdocs build --strict     # the documentation
 ```
 

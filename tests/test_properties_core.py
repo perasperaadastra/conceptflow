@@ -286,9 +286,7 @@ def test_hasse_edges_are_the_cover_relation(incidence):
 def test_hasse_edges_of_any_family_are_the_covers_of_the_induced_order(incidence, data):
     context = context_of(incidence)
     concepts = enumerate_concepts(context)
-    family = data.draw(
-        st.lists(st.sampled_from(concepts), unique=True).map(tuple), label="family"
-    )
+    family = data.draw(st.lists(st.sampled_from(concepts), unique=True).map(tuple), label="family")
     extents = [to_mask(c.extent) for c in family]
     expected = {(family[i], family[j]) for i, j in Reference.covers(extents)}
     assert set(compute_hasse_edges(family)) == expected
@@ -302,9 +300,7 @@ def test_iceberg_edges_are_the_covers_among_frequent_concepts(incidence, data):
     threshold = data.draw(st.integers(1, max(1, context.n_objects)), label="min_support")
     lattice = ConceptLattice.from_context(context, min_support=threshold)
     extents = [to_mask(c.extent) for c in lattice.concepts]
-    expected = {
-        (lattice.concepts[i], lattice.concepts[j]) for i, j in Reference.covers(extents)
-    }
+    expected = {(lattice.concepts[i], lattice.concepts[j]) for i, j in Reference.covers(extents)}
     assert set(lattice.edges) == expected
 
 
@@ -319,12 +315,8 @@ def test_top_bottom_atoms_and_coatoms(incidence):
     extents = [to_mask(c.extent) for c in lattice.concepts]
     covers = Reference.covers(extents)
     position = {c: i for i, c in enumerate(lattice.concepts)}
-    assert {position[a] for a in lattice.atoms()} == {
-        j for i, j in covers if i == position[bottom]
-    }
-    assert {position[c] for c in lattice.coatoms()} == {
-        i for i, j in covers if j == position[top]
-    }
+    assert {position[a] for a in lattice.atoms()} == {j for i, j in covers if i == position[bottom]}
+    assert {position[c] for c in lattice.coatoms()} == {i for i, j in covers if j == position[top]}
 
 
 @given(incidences(max_objects=6, max_attributes=6), st.data())
@@ -356,12 +348,8 @@ def test_meet_and_join_satisfy_the_lattice_laws(incidence, data):
 def test_up_and_down_sets_and_neighbours(incidence, data):
     lattice = lattice_of(incidence)
     concept = data.draw(st.sampled_from(lattice.concepts), label="concept")
-    assert lattice.upset(concept) == {
-        x for x in lattice.concepts if concept.extent <= x.extent
-    }
-    assert lattice.downset(concept) == {
-        x for x in lattice.concepts if x.extent <= concept.extent
-    }
+    assert lattice.upset(concept) == {x for x in lattice.concepts if concept.extent <= x.extent}
+    assert lattice.downset(concept) == {x for x in lattice.concepts if x.extent <= concept.extent}
     assert lattice.parents(concept) == {u for lo, u in lattice.edges if lo == concept}
     assert lattice.children(concept) == {lo for lo, u in lattice.edges if u == concept}
 
@@ -383,9 +371,7 @@ def test_basic_theorem_objects_and_attributes_generate_every_concept(incidence):
         if concept.extent:
             assert lattice.join(*(lattice.object_concept(g) for g in concept.extent)) == concept
         if concept.intent:
-            assert lattice.meet(
-                *(lattice.attribute_concept(m) for m in concept.intent)
-            ) == concept
+            assert lattice.meet(*(lattice.attribute_concept(m) for m in concept.intent)) == concept
         assert lattice.concept_from_objects(concept.extent) == concept
         assert lattice.concept_from_attributes(concept.intent) == concept
 
@@ -466,9 +452,7 @@ def test_concept_ids_depend_only_on_the_intent(incidence):
 @given(incidences(max_attributes=7))
 def test_canonical_basis_is_the_stem_base(incidence):
     ref, context = Reference(incidence), context_of(incidence)
-    expected = {
-        to_set(p): to_set(closure & ~p) for p, closure in ref.pseudo_intents().items()
-    }
+    expected = {to_set(p): to_set(closure & ~p) for p, closure in ref.pseudo_intents().items()}
     for algorithm in ("lincbo", "nextclosure"):
         basis = compute_canonical_basis(context, algorithm=algorithm)
         assert {i.premise: i.conclusion for i in basis} == expected
@@ -556,7 +540,8 @@ def test_minimal_generators_are_minimal_and_close_to_their_intent(incidence):
                 assert to_set(ref.closure(to_mask(key - {x}))) != concept.intent
         if ref.m <= 7:
             expected = {
-                k for k in all_subsets(concept.intent)
+                k
+                for k in all_subsets(concept.intent)
                 if to_set(ref.closure(to_mask(k))) == concept.intent
                 and all(to_set(ref.closure(to_mask(k - {x}))) != concept.intent for x in k)
             }
@@ -568,12 +553,15 @@ def test_luxenburger_basis_is_one_rule_per_hasse_edge(incidence, data):
     context = context_of(incidence)
     lattice = ConceptLattice.from_context(context)
     min_support = data.draw(st.integers(0, context.n_objects + 1), label="min_support")
-    min_confidence = data.draw(
-        st.sampled_from([0.0, 0.25, 0.5, 0.75, 1.0]), label="min_confidence"
-    )
+    min_confidence = data.draw(st.sampled_from([0.0, 0.25, 0.5, 0.75, 1.0]), label="min_confidence")
     expected = {
-        (upper.intent, lower.intent - upper.intent, len(lower.extent), len(upper.extent),
-         upper.extent - lower.extent)
+        (
+            upper.intent,
+            lower.intent - upper.intent,
+            len(lower.extent),
+            len(upper.extent),
+            upper.extent - lower.extent,
+        )
         for lower, upper in lattice.edges
         if len(lower.extent) >= min_support
         and len(lower.extent) / len(upper.extent) >= min_confidence
@@ -591,9 +579,16 @@ def test_luxenburger_basis_is_one_rule_per_hasse_edge(incidence, data):
         )
         assert implication_exceptions(context, rule.premise, rule.conclusion) == rule.exceptions
     # Decreasing confidence, then decreasing support, then by premise.
-    assert rules == sorted(rules, key=lambda r: (
-        -r.confidence, -r.support, len(r.premise), sorted(r.premise), sorted(r.conclusion)
-    ))
+    assert rules == sorted(
+        rules,
+        key=lambda r: (
+            -r.confidence,
+            -r.support,
+            len(r.premise),
+            sorted(r.premise),
+            sorted(r.conclusion),
+        ),
+    )
 
     # Given premise concepts: exactly the rules whose premise concept is among them.
     chosen = data.draw(st.lists(st.sampled_from(lattice.concepts), unique=True), label="concepts")
@@ -613,9 +608,9 @@ def test_exact_implications_have_confidence_one_and_no_exceptions(incidence):
         )
         support = attribute_set_support(context, implication.premise, normalize=False)
         if support:
-            assert implication_confidence(
-                context, implication.premise, implication.conclusion
-            ) == 1.0
+            assert (
+                implication_confidence(context, implication.premise, implication.conclusion) == 1.0
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -654,7 +649,9 @@ def test_order_measures_match_their_definitions(incidence, method):
     extents = [c.extent for c in lattice.concepts]
     n = len(extents)
     comparable = sum(
-        1 for i in range(n) for j in range(i + 1, n)
+        1
+        for i in range(n)
+        for j in range(i + 1, n)
         if extents[i] <= extents[j] or extents[j] <= extents[i]
     )
     pairs = n * (n - 1) // 2
@@ -663,12 +660,12 @@ def test_order_measures_match_their_definitions(incidence, method):
 
     intents = {c.intent for c in lattice.concepts}
     union_closed = sum(
-        1 for i in range(n) for j in range(i + 1, n)
+        1
+        for i in range(n)
+        for j in range(i + 1, n)
         if lattice.concepts[i].intent | lattice.concepts[j].intent in intents
     )
-    assert distributivity_index(lattice) == (
-        pytest.approx(union_closed / pairs) if pairs else 1.0
-    )
+    assert distributivity_index(lattice) == (pytest.approx(union_closed / pairs) if pairs else 1.0)
 
     def longest_chain_to(i):
         return 1 + max(
@@ -680,15 +677,16 @@ def test_order_measures_match_their_definitions(incidence, method):
     assert lattice_height(lattice) == max(levels)
 
     if n <= 16:
+
         def antichain(members):
             return all(
                 not (extents[i] <= extents[j] or extents[j] <= extents[i])
-                for k, i in enumerate(members) for j in members[k + 1:]
+                for k, i in enumerate(members)
+                for j in members[k + 1 :]
             )
 
         width = max(
-            mask.bit_count() for mask in range(1, 1 << n)
-            if antichain(sorted(to_set(mask)))
+            mask.bit_count() for mask in range(1, 1 << n) if antichain(sorted(to_set(mask)))
         )
         assert lattice_width(lattice) == width
 
@@ -704,8 +702,9 @@ def test_concept_support_is_the_extent_size(incidence):
         )
 
 
-@given(incidences(min_objects=1, max_objects=6, min_attributes=1, max_attributes=5),
-       st.integers(1, 9))
+@given(
+    incidences(min_objects=1, max_objects=6, min_attributes=1, max_attributes=5), st.integers(1, 9)
+)
 def test_results_do_not_depend_on_the_chunk_size(incidence, cells):
     # Large lattices and drawings are processed in chunks of _CHUNK_CELLS
     # cells; tiny chunks run those code paths on small examples.
@@ -721,16 +720,21 @@ def test_results_do_not_depend_on_the_chunk_size(incidence, cells):
 
     def results():
         return (
-            incomparable_pairs(lattice), lattice_width(lattice), linearity_index(lattice),
-            distributivity_index(lattice), concept_levels(lattice).tolist(),
+            incomparable_pairs(lattice),
+            lattice_width(lattice),
+            linearity_index(lattice),
+            distributivity_index(lattice),
+            concept_levels(lattice).tolist(),
             ConceptLatticeEstimator().fit(incidence).transform(incidence).tolist(),
             drawing_quality_scores(graph_data, worst_case=True),
         )
 
     expected = results()
-    with mock.patch.object(measures, "_CHUNK_CELLS", cells), \
-            mock.patch.object(_membership, "_CHUNK_CELLS", cells), \
-            mock.patch.object(drawing_quality, "_CHUNK_CELLS", cells):
+    with (
+        mock.patch.object(measures, "_CHUNK_CELLS", cells),
+        mock.patch.object(_membership, "_CHUNK_CELLS", cells),
+        mock.patch.object(drawing_quality, "_CHUNK_CELLS", cells),
+    ):
         chunked = results()
     assert chunked[:6] == expected[:6]
     assert chunked[6] == pytest.approx(expected[6], nan_ok=True)
@@ -798,7 +802,8 @@ def test_direct_product_has_the_defined_incidence(first, second):
     ):
         expected = [
             bool(left.incidence[g1, m1] or right.incidence[g2, m2])
-            for m1 in range(left.n_attributes) for m2 in range(right.n_attributes)
+            for m1 in range(left.n_attributes)
+            for m2 in range(right.n_attributes)
         ]
         assert row.tolist() == expected
 
@@ -846,8 +851,10 @@ def test_reduction_keeps_the_lattice_and_leaves_nothing_reducible(incidence):
 
     rows = [to_mask(np.flatnonzero(r)) for r in reduced.incidence]
     columns = [to_mask(np.flatnonzero(c)) for c in reduced.incidence.T]
-    for masks, universe in ((rows, (1 << reduced.n_attributes) - 1),
-                            (columns, (1 << reduced.n_objects) - 1)):
+    for masks, universe in (
+        (rows, (1 << reduced.n_attributes) - 1),
+        (columns, (1 << reduced.n_objects) - 1),
+    ):
         assert len(set(masks)) == len(masks)  # clarified
         for mask in masks:
             above = [x for x in masks if x != mask and x & mask == mask]
@@ -880,7 +887,9 @@ def test_scale_measures_of_conjunctions_refine_into_the_context(incidence, data)
             st.lists(st.integers(0, m - 1), min_size=1, max_size=3, unique=True).map(
                 lambda parts: tuple(sorted(parts))
             ),
-            min_size=1, max_size=4, unique=True,
+            min_size=1,
+            max_size=4,
+            unique=True,
         ),
         label="conjunctions",
     )
@@ -891,10 +900,13 @@ def test_scale_measures_of_conjunctions_refine_into_the_context(incidence, data)
     extents = {a for a, _ in ref.concept_sets()}
     assert {c.extent for c in enumerate_concepts(scale)} <= extents
 
-    column = np.array(data.draw(
-        st.lists(st.booleans(), min_size=context.n_objects, max_size=context.n_objects),
-        label="column",
-    ), dtype=bool)
+    column = np.array(
+        data.draw(
+            st.lists(st.booleans(), min_size=context.n_objects, max_size=context.n_objects),
+            label="column",
+        ),
+        dtype=bool,
+    )
     other = FormalContext(objects=context.objects, attributes=("x",), incidence=column[:, None])
     assert is_scale_measure(context, other) == (
         frozenset(np.flatnonzero(column).tolist()) in extents
@@ -910,13 +922,15 @@ def test_scale_measures_of_conjunctions_refine_into_the_context(incidence, data)
 def test_adding_and_removing_objects_and_attributes_round_trips(incidence, data):
     context = context_of(incidence)
     g, m = incidence.shape
-    rows = np.array(data.draw(st.lists(st.booleans(), min_size=2 * m, max_size=2 * m)),
-                    dtype=bool).reshape(2, m)
+    rows = np.array(
+        data.draw(st.lists(st.booleans(), min_size=2 * m, max_size=2 * m)), dtype=bool
+    ).reshape(2, m)
     bigger = context.add_objects(["new 1", "new 2"], rows)
     assert bigger.remove_objects(["new 1", "new 2"]) == context
     assert (bigger.incidence[g:] == rows).all()
-    columns = np.array(data.draw(st.lists(st.booleans(), min_size=g, max_size=g)),
-                       dtype=bool).reshape(g, 1)
+    columns = np.array(
+        data.draw(st.lists(st.booleans(), min_size=g, max_size=g)), dtype=bool
+    ).reshape(g, 1)
     wider = context.add_attributes(["new"], columns)
     assert wider.remove_attributes(["new"]) == context
     assert wider.subcontext(attributes=list(range(m))) == context

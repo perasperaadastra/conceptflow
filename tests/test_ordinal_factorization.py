@@ -15,11 +15,13 @@ from conceptflow.decomposition.ordinal_factorization import Ord2Factor
 
 def make_chain_context():
     return FormalContext.from_array(
-        np.array([
-            [1, 0, 0],
-            [1, 1, 0],
-            [1, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 0, 0],
+                [1, 1, 0],
+                [1, 1, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3"],
         attributes=["m1", "m2", "m3"],
     )
@@ -28,22 +30,26 @@ def make_chain_context():
 def test_incidence_pairs():
     ctx = make_chain_context()
 
-    assert incidence_pairs(ctx) == frozenset({
-        (0, 0),
-        (1, 0),
-        (1, 1),
-        (2, 0),
-        (2, 1),
-        (2, 2),
-    })
+    assert incidence_pairs(ctx) == frozenset(
+        {
+            (0, 0),
+            (1, 0),
+            (1, 1),
+            (2, 0),
+            (2, 1),
+            (2, 2),
+        }
+    )
 
 
 def test_complement_context():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 0],
-            [0, 1],
-        ]),
+        np.array(
+            [
+                [1, 0],
+                [0, 1],
+            ]
+        ),
         objects=["g1", "g2"],
         attributes=["m1", "m2"],
     )
@@ -67,16 +73,20 @@ def test_chain_context_is_ferrers():
 
 def test_non_ferrers_relation():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 0],
-            [0, 1],
-        ])
+        np.array(
+            [
+                [1, 0],
+                [0, 1],
+            ]
+        )
     )
 
-    relation = frozenset({
-        (0, 0),
-        (1, 1),
-    })
+    relation = frozenset(
+        {
+            (0, 0),
+            (1, 1),
+        }
+    )
 
     assert not is_ferrers_relation(relation, ctx)
 
@@ -128,11 +138,13 @@ def test_exact_ordinal_two_factorizer_fits_ferrers_chain_context():
 
 def test_exact_ordinal_two_factorizer_fits_contranominal_dimension_three():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [1, 0, 1],
-            [0, 1, 1],
-        ])
+        np.array(
+            [
+                [1, 1, 0],
+                [1, 0, 1],
+                [0, 1, 1],
+            ]
+        )
     )
 
     model = ExactOrdinalTwoFactorizer()

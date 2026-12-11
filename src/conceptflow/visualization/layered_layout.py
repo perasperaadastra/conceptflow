@@ -52,8 +52,7 @@ def count_crossings(graph_data: GraphData) -> int:
     """
     position = {node.node_id: (node.x, node.y) for node in graph_data.nodes}
     segments = [
-        (position[e.source], position[e.target], e.source, e.target)
-        for e in graph_data.edges
+        (position[e.source], position[e.target], e.source, e.target) for e in graph_data.edges
     ]
 
     def orientation(p, q, r):

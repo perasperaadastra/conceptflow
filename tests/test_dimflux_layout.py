@@ -11,10 +11,12 @@ from conceptflow.visualization import (
 
 def make_lattice():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 0],
-            [1, 1],
-        ]),
+        np.array(
+            [
+                [1, 0],
+                [1, 1],
+            ]
+        ),
         objects=["g1", "g2"],
         attributes=["m1", "m2"],
     )
@@ -42,10 +44,7 @@ def test_lattice_to_graph_data_dimflux_preserves_node_order():
 
     graph_data = lattice_to_graph_data_dimflux(lattice)
 
-    assert graph_data.node_ids() == [
-        f"c{i}"
-        for i in range(lattice.n_concepts)
-    ]
+    assert graph_data.node_ids() == [f"c{i}" for i in range(lattice.n_concepts)]
 
 
 def test_lattice_to_graph_data_dimflux_supports_stable_ids():
@@ -56,10 +55,7 @@ def test_lattice_to_graph_data_dimflux_supports_stable_ids():
         stable_ids=True,
     )
 
-    assert graph_data.node_ids() == [
-        concept.stable_id()
-        for concept in lattice.concepts
-    ]
+    assert graph_data.node_ids() == [concept.stable_id() for concept in lattice.concepts]
 
 
 def test_plot_lattice_dimflux_layout_returns_graph_data_with_coordinates():
@@ -82,11 +78,13 @@ def test_lattice_to_graph_data_dimflux_handles_multi_word_names():
     # Names are replaced by synthetic ones before calling DimFlux; this
     # guards that path.
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [1, 0, 1],
-            [0, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 0],
+                [1, 0, 1],
+                [0, 1, 1],
+            ]
+        ),
         objects=["water weed", "field mouse", "garden snail"],
         attributes=["lives in water", "needs chlorophyll", "can move"],
     )
@@ -102,9 +100,7 @@ def test_lattice_to_graph_data_dimflux_handles_multi_word_names():
     # The real (space-containing) names must still show up in the output --
     # sanitizing names for DimFlux internally must not leak into labels.
     all_labels = " ".join(node.label for node in graph_data.nodes)
-    assert any(
-        name in all_labels for name in ("lives in water", "needs chlorophyll", "can move")
-    )
+    assert any(name in all_labels for name in ("lives in water", "needs chlorophyll", "can move"))
 
 
 def test_dimflux_handles_object_and_attribute_sharing_a_name():
@@ -144,9 +140,7 @@ def test_dimflux_coordinates_are_mapped_to_the_right_concepts(seed):
     # concept-to-coordinate mapping every cover edge points the same way.
     # A mix-up between concepts would almost surely break this.
     rng = np.random.default_rng(seed)
-    lattice = ConceptLattice.from_context(
-        FormalContext.from_array(rng.random((8, 6)) < 0.5)
-    )
+    lattice = ConceptLattice.from_context(FormalContext.from_array(rng.random((8, 6)) < 0.5))
 
     graph_data = lattice_to_graph_data_dimflux(lattice)
     nodes = graph_data.node_map()

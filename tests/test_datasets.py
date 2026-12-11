@@ -52,7 +52,12 @@ def test_list_contexts_describes_all_bundled_contexts():
     assert len(table) == 20
     assert {"livingbeings_en", "planets_en", "triangles_en"} <= set(table.index)
     assert list(table.columns) == [
-        "title", "objects", "attributes", "language", "description", "source",
+        "title",
+        "objects",
+        "attributes",
+        "language",
+        "description",
+        "source",
     ]
 
 
@@ -170,9 +175,7 @@ def test_make_random_context():
     assert make_random_context(4, 4, random_state=generator).n_attributes == 4
 
 
-@pytest.mark.parametrize(
-    "arguments", [(-1, 3), (3, 2.5), (True, 3)]
-)
+@pytest.mark.parametrize("arguments", [(-1, 3), (3, 2.5), (True, 3)])
 def test_make_random_context_rejects_bad_sizes(arguments):
     with pytest.raises(ValueError, match="non-negative integer"):
         make_random_context(*arguments)

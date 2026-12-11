@@ -122,9 +122,7 @@ class ImplicationOutlierDetector(OutlierMixin, BaseEstimator):
             for rule in compute_luxenburger_basis(
                 context, min_confidence=self.min_confidence, min_support=threshold
             ):
-                rules.append(
-                    (rule.premise, rule.conclusion, rule.support, rule.premise_support)
-                )
+                rules.append((rule.premise, rule.conclusion, rule.support, rule.premise_support))
 
         if self.include_exact:
             for imp in compute_canonical_basis(context):

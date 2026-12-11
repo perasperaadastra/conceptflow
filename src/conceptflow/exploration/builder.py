@@ -40,9 +40,7 @@ class ExplorationBuilder:
         missing: str = "error",
     ) -> None:
         if missing not in {"error", "false"}:
-            raise ValueError(
-                'ExplorationBuilder supports missing="error" or missing="false".'
-            )
+            raise ValueError('ExplorationBuilder supports missing="error" or missing="false".')
 
         self.mvc = mvc
         self.algorithm = algorithm
@@ -76,9 +74,7 @@ class ExplorationBuilder:
         if isinstance(scales, (str, Scale)) or not all(
             isinstance(scale, Scale) for scale in scales
         ):
-            raise TypeError(
-                f"scales must be a list of Scale objects, got {scales!r}."
-            )
+            raise TypeError(f"scales must be a list of Scale objects, got {scales!r}.")
 
     def _scale(self, mvc: ManyValuedContext, scales: list[Scale]):
         """
@@ -137,10 +133,7 @@ class ExplorationBuilder:
         """
         Resolve concept extent indices to object names in the parent context.
         """
-        return [
-            parent.context.objects[index]
-            for index in sorted(concept.extent)
-        ]
+        return [parent.context.objects[index] for index in sorted(concept.extent)]
 
     def expand(
         self,
@@ -211,10 +204,7 @@ class ExplorationBuilder:
             return "bottom"
 
         if concept.intent:
-            intent_names = [
-                parent.context.attributes[index]
-                for index in sorted(concept.intent)
-            ]
+            intent_names = [parent.context.attributes[index] for index in sorted(concept.intent)]
             return ", ".join(intent_names)
 
         return "top"
@@ -267,9 +257,7 @@ class ExplorationBuilder:
             )
         self._check_scales(scales)
         if not isinstance(name_template, str):
-            raise TypeError(
-                f"name_template must be a string, got {name_template!r}."
-            )
+            raise TypeError(f"name_template must be a string, got {name_template!r}.")
         try:
             name_template.format(label="", intent="", extent_size=0, depth=0)
         except (KeyError, IndexError, ValueError) as exc:
@@ -281,9 +269,7 @@ class ExplorationBuilder:
         if max_extent_size is not None:
             check_scalar(max_extent_size, "max_extent_size", numbers.Integral, min_val=0)
         if predicate is not None and not callable(predicate):
-            raise TypeError(
-                f"predicate must be a callable taking a Concept, got {predicate!r}."
-            )
+            raise TypeError(f"predicate must be a callable taking a Concept, got {predicate!r}.")
         children: list[ExplorationView] = []
 
         parent_object_count = parent.context.n_objects
@@ -313,8 +299,7 @@ class ExplorationBuilder:
             intent_text = ""
             if concept.intent:
                 intent_text = ", ".join(
-                    parent.context.attributes[index]
-                    for index in sorted(concept.intent)
+                    parent.context.attributes[index] for index in sorted(concept.intent)
                 )
 
             name = name_template.format(

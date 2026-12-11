@@ -6,11 +6,13 @@ from conceptflow.algorithms import clarified_context, clarify_context
 
 def test_clarify_context_removes_duplicate_objects():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 0],
-            [1, 0],
-            [0, 1],
-        ]),
+        np.array(
+            [
+                [1, 0],
+                [1, 0],
+                [0, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3"],
         attributes=["m1", "m2"],
     )
@@ -31,10 +33,12 @@ def test_clarify_context_removes_duplicate_objects():
 
 def test_clarify_context_removes_duplicate_attributes():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [0, 0, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 0],
+                [0, 0, 1],
+            ]
+        ),
         objects=["g1", "g2"],
         attributes=["m1", "m2", "m3"],
     )
@@ -55,11 +59,13 @@ def test_clarify_context_removes_duplicate_attributes():
 
 def test_clarify_context_removes_duplicate_objects_and_attributes():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [1, 1, 0],
-            [0, 0, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 0],
+                [1, 1, 0],
+                [0, 0, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3"],
         attributes=["m1", "m2", "m3"],
     )
@@ -76,10 +82,12 @@ def test_clarify_context_removes_duplicate_objects_and_attributes():
 
 def test_clarified_context_returns_only_context():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 0],
-            [1, 0],
-        ]),
+        np.array(
+            [
+                [1, 0],
+                [1, 0],
+            ]
+        ),
         objects=["g1", "g2"],
         attributes=["m1", "m2"],
     )

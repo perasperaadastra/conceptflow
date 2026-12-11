@@ -128,7 +128,8 @@ def test_minimal_generators_match_the_definition(seed):
     for concept, keys in generators.items():
         b = concept.intent
         expected = {
-            k for k in ref.subsets(b)
+            k
+            for k in ref.subsets(b)
             if ref.closure(k) == b and all(ref.closure(k - {x}) != b for x in k)
         }
         assert set(keys) == expected
@@ -163,8 +164,7 @@ def test_stability_and_delta_match_the_definitions(seed, iceberg):
         a, b = concept.extent, concept.intent
         kept = sum(1 for c in ref.subsets(a) if ref.intent(c) == b)
         assert stability[i] == pytest.approx(kept / 2 ** len(a), abs=1e-12)
-        lower = [len(x) for x in all_extents
-                 if x < a and not any(x < y < a for y in all_extents)]
+        lower = [len(x) for x in all_extents if x < a and not any(x < y < a for y in all_extents)]
         assert delta[i] == len(a) - max(lower, default=0)
 
 
@@ -241,21 +241,27 @@ def reference_asso(incidence, threshold):
     data = np.asarray(incidence, dtype=bool)
     g, m = data.shape
     support = data.sum(axis=0)
-    candidates = np.array([
-        [support[i] > 0 and (data[:, i] & data[:, j]).sum() / support[i] >= threshold
-         for j in range(m)]
-        for i in range(m)
-    ])
+    candidates = np.array(
+        [
+            [
+                support[i] > 0 and (data[:, i] & data[:, j]).sum() / support[i] >= threshold
+                for j in range(m)
+            ]
+            for i in range(m)
+        ]
+    )
     covered = np.zeros_like(data)
     components = []
     while len(components) < m:
         best, best_total, best_users = None, 0, None
         for c in range(m):
-            gains = np.array([
-                (data[r] & ~covered[r] & candidates[c]).sum()
-                - (~data[r] & ~covered[r] & candidates[c]).sum()
-                for r in range(g)
-            ])
+            gains = np.array(
+                [
+                    (data[r] & ~covered[r] & candidates[c]).sum()
+                    - (~data[r] & ~covered[r] & candidates[c]).sum()
+                    for r in range(g)
+                ]
+            )
             total = gains[gains > 0].sum()
             if total > best_total:
                 best, best_total, best_users = c, total, gains > 0
@@ -359,10 +365,7 @@ def test_realized_pairs_are_the_apposition_concepts(seed):
     }
     outer_lattice = ConceptLattice.from_context(outer)
     inner_lattice = ConceptLattice.from_context(inner)
-    got = {
-        (c.intent, d.intent)
-        for c, d in realized_pairs(outer_lattice, inner_lattice)
-    }
+    got = {(c.intent, d.intent) for c, d in realized_pairs(outer_lattice, inner_lattice)}
     assert got == expected
 
 
@@ -380,8 +383,11 @@ def test_ordinal_and_interordinal_scales_match_their_relations(seed):
     levels = [1, 2, 3, 4, 5]
     values = np.random.default_rng(seed).choice(levels, 12).tolist()
     data = pd.DataFrame({"v": values}, index=[f"o{i}" for i in range(12)])
-    relations = {"ge": (">=", lambda v, k: v >= k), "le": ("<=", lambda v, k: v <= k),
-                 "exact": ("=", lambda v, k: v == k)}
+    relations = {
+        "ge": (">=", lambda v, k: v >= k),
+        "le": ("<=", lambda v, k: v <= k),
+        "exact": ("=", lambda v, k: v == k),
+    }
     for mode, (symbol, holds) in relations.items():
         scaled = ConceptualScaler(
             scales=[OrdinalScale("v", levels, mode=mode)], output="dataframe"
@@ -447,13 +453,13 @@ def test_biordinal_scale_is_the_textbook_scale(n, m, neutral):
     ).fit_transform(data)
 
     expected = np.array(
-        [[(g in lower and g <= j) for j in lower]
-         + [(g in upper and g >= j) for j in upper] for g in levels]
+        [
+            [(g in lower and g <= j) for j in lower] + [(g in upper and g >= j) for j in upper]
+            for g in levels
+        ]
     )
     np.testing.assert_array_equal(scaled.incidence, expected)
-    assert scaled.attributes == tuple(
-        [f"v<={j}" for j in lower] + [f"v>={j}" for j in upper]
-    )
+    assert scaled.attributes == tuple([f"v<={j}" for j in lower] + [f"v>={j}" for j in upper])
 
     lattice = ConceptLattice.from_context(scaled)
     assert len(lattice.concepts) == n + m + 2
@@ -489,8 +495,12 @@ def test_order_indices_match_their_definitions(seed):
     ref = Ref(random_incidence(seed, max_objects=6, max_attributes=5))
     lattice = ConceptLattice.from_context(context_of(ref.I))
     extents = [c.extent for c in lattice.concepts]
-    comparable = {(i, j) for i, a in enumerate(extents) for j, b in enumerate(extents)
-                  if i != j and (a <= b or b <= a)}
+    comparable = {
+        (i, j)
+        for i, a in enumerate(extents)
+        for j, b in enumerate(extents)
+        if i != j and (a <= b or b <= a)
+    }
     pairs = len(extents) * (len(extents) - 1) // 2
     assert incomparable_pairs(lattice) == pairs - len(comparable) // 2
 
@@ -499,14 +509,18 @@ def test_order_indices_match_their_definitions(seed):
     def antichain(indices):
         return all((i, j) not in comparable for i, j in itertools.combinations(indices, 2))
 
-    width = next(k for k in range(len(extents), 0, -1)
-                 if any(antichain(s) for s in itertools.combinations(range(len(extents)), k)))
+    width = next(
+        k
+        for k in range(len(extents), 0, -1)
+        if any(antichain(s) for s in itertools.combinations(range(len(extents)), k))
+    )
     assert lattice_width(lattice) == width
 
     # Levels: the most concepts on a chain ending in each concept.
     def longest_chain_to(i):
-        return 1 + max((longest_chain_to(j) for j in range(len(extents))
-                        if extents[j] < extents[i]), default=0)
+        return 1 + max(
+            (longest_chain_to(j) for j in range(len(extents)) if extents[j] < extents[i]), default=0
+        )
 
     levels = [longest_chain_to(i) for i in range(len(extents))]
     assert concept_levels(lattice).tolist() == levels
@@ -524,8 +538,12 @@ def test_scale_measures_match_the_definition(seed):
 
     # Projections and conjunctions: every extent of the scale is one of the
     # context's, so the scale refines into the context.
-    entries = [tuple(rng.choice(ref.m, size=int(rng.integers(1, min(3, ref.m) + 1)),
-                                replace=False).tolist()) for _ in range(3)]
+    entries = [
+        tuple(
+            rng.choice(ref.m, size=int(rng.integers(1, min(3, ref.m) + 1)), replace=False).tolist()
+        )
+        for _ in range(3)
+    ]
     entries = list(dict.fromkeys(tuple(sorted(e)) for e in entries))
     scale = scale_measure(context, entries)
     scale_extents = {a for a, _ in Ref(np.asarray(scale.incidence)).concepts()}

@@ -75,7 +75,7 @@ def read_cxt(path: str | Path) -> FormalContext:
     objects = tuple(lines[object_start:attribute_start])
     attributes = tuple(lines[attribute_start:incidence_start])
 
-    incidence_lines = lines[incidence_start:incidence_start + n_objects]
+    incidence_lines = lines[incidence_start : incidence_start + n_objects]
 
     incidence: list[list[bool]] = []
 
@@ -83,28 +83,14 @@ def read_cxt(path: str | Path) -> FormalContext:
         normalized_row = row.strip()
 
         if len(normalized_row) != n_attributes:
-            raise ValueError(
-                "Invalid .cxt file: incidence row has wrong length."
-            )
+            raise ValueError("Invalid .cxt file: incidence row has wrong length.")
 
-        invalid_symbols = {
-            char
-            for char in normalized_row
-            if char not in {"X", "x", "."}
-        }
+        invalid_symbols = {char for char in normalized_row if char not in {"X", "x", "."}}
 
         if invalid_symbols:
-            raise ValueError(
-                "Invalid .cxt file: incidence rows may only contain "
-                "'X', 'x', or '.'."
-            )
+            raise ValueError("Invalid .cxt file: incidence rows may only contain 'X', 'x', or '.'.")
 
-        incidence.append(
-            [
-                char.upper() == "X"
-                for char in normalized_row
-            ]
-        )
+        incidence.append([char.upper() == "X" for char in normalized_row])
 
     if incidence:
         incidence_array = np.array(incidence, dtype=bool)

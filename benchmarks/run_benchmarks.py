@@ -70,9 +70,11 @@ def _conceptflow(task, path):
     if task == "concepts":
         return lambda: {"concepts": len(enumerate_concepts(context, method="closebyone"))}
     if task == "lattice":
+
         def run():
             lattice = ConceptLattice.from_context(context, algorithm="closebyone")
             return {"concepts": lattice.n_concepts, "edges": len(lattice.edges)}
+
         return run
     if task == "stability":
         lattice = ConceptLattice.from_context(context, algorithm="closebyone")
@@ -94,10 +96,12 @@ def _fcapy(task, path):
     if task == "concepts":
         return lambda: {"concepts": sum(1 for _ in construction.close_by_one(context))}
     if task == "lattice":
+
         def run():
             lattice = ConceptLattice.from_context(context)  # default: Lindig
             edges = sum(len(lattice.children(i)) for i in range(len(lattice)))
             return {"concepts": len(lattice), "edges": edges}
+
         return run
     if task in ("stability", "stability_bounds"):
         lattice = ConceptLattice.from_context(context)
@@ -105,6 +109,7 @@ def _fcapy(task, path):
         def run():
             lattice.calc_concepts_measures(task, context)
             return {"concepts": len(lattice)}
+
         return run
     return None  # no canonical basis
 
@@ -123,14 +128,13 @@ def _concepts(task, path):
             "concepts": len(lattice),
             "edges": sum(len(concept.upper_neighbors) for concept in lattice),
         }
+
     return run
 
 
 def _worker(library, task, path, repeats):
     warnings.simplefilter("ignore")
-    run = {"conceptflow": _conceptflow, "fcapy": _fcapy, "concepts": _concepts}[library](
-        task, path
-    )
+    run = {"conceptflow": _conceptflow, "fcapy": _fcapy, "concepts": _concepts}[library](task, path)
     if run is None:
         print(json.dumps({"status": "unsupported"}))
         return
@@ -253,8 +257,13 @@ def main(argv=None):
     if args.output:
         args.output.write_text(
             json.dumps(
-                {"versions": _versions(), "machine": platform.processor() or platform.machine(),
-                 "timeout": args.timeout, "tasks": TASKS, "results": results},
+                {
+                    "versions": _versions(),
+                    "machine": platform.processor() or platform.machine(),
+                    "timeout": args.timeout,
+                    "tasks": TASKS,
+                    "results": results,
+                },
                 indent=1,
             )
         )

@@ -16,11 +16,13 @@ from conceptflow.decomposition import ExactOrdinalTwoFactorizer, Ord2Factor
 
 def main():
     context = cf.FormalContext.from_array(
-        np.array([
-            [1, 0, 0],
-            [1, 1, 0],
-            [1, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 0, 0],
+                [1, 1, 0],
+                [1, 1, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3"],
         attributes=["m1", "m2", "m3"],
     )

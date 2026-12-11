@@ -56,9 +56,7 @@ def realized_pairs(
 
 def _check_compatible(outer_lattice: ConceptLattice, inner_lattice: ConceptLattice) -> None:
     if outer_lattice.context.objects != inner_lattice.context.objects:
-        raise ValueError(
-            "Outer and inner contexts must have the same objects in the same order."
-        )
+        raise ValueError("Outer and inner contexts must have the same objects in the same order.")
 
     overlap = set(outer_lattice.context.attributes) & set(inner_lattice.context.attributes)
     if overlap:
@@ -105,8 +103,7 @@ def nested_combinations(
         top_id = view.lattice.top().stable_id()
         if top_id not in view.children:
             raise ValueError(
-                "view has no inner view: expand its top concept first, or "
-                "pass `inner` explicitly."
+                "view has no inner view: expand its top concept first, or pass `inner` explicitly."
             )
         inner = view.children[top_id]
 

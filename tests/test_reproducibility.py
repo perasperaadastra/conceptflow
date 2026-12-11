@@ -47,8 +47,14 @@ def _without_coordinates(value):
 
 def _graph_data_text(graph_data, coordinates=True):
     nodes = [
-        (n.node_id, n.label, n.hover_text, n.concept.signature(), repr(n.metadata),
-         (n.x, n.y) if coordinates else None)
+        (
+            n.node_id,
+            n.label,
+            n.hover_text,
+            n.concept.signature(),
+            repr(n.metadata),
+            (n.x, n.y) if coordinates else None,
+        )
         for n in graph_data.nodes
     ]
     edges = [(e.source, e.target, repr(e.metadata)) for e in graph_data.edges]
@@ -129,8 +135,7 @@ def outputs() -> dict[str, str]:
 
             layered = plot_lattice(lattice, backend="graph_data", layout="layered")
             add(f"{key}/layered", _graph_data_text(layered))
-            dimflux = plot_lattice(lattice, backend="graph_data", layout="dimflux",
-                                   timeout_ms=50)
+            dimflux = plot_lattice(lattice, backend="graph_data", layout="dimflux", timeout_ms=50)
             add(f"{key}/dimflux", _graph_data_text(dimflux, coordinates=False))
             add(f"{key}/d3", plot_lattice(lattice, backend="d3", layout="layered").html)
             add(f"{key}/graphviz", plot_lattice(lattice, backend="graphviz").source)
@@ -150,11 +155,19 @@ def outputs() -> dict[str, str]:
                 add(f"{key}/{measure.__name__}", measure(lattice))
             add(f"{key}/bounds", stability_bounds(lattice))
             clarified = clarify_context(context)
-            add(f"{key}/clarify", (clarified.context, list(clarified.object_groups.items()),
-                                   list(clarified.attribute_groups.items())))
+            add(
+                f"{key}/clarify",
+                (
+                    clarified.context,
+                    list(clarified.object_groups.items()),
+                    list(clarified.attribute_groups.items()),
+                ),
+            )
             reduced = reduce_context(context)
-            add(f"{key}/reduce", (reduced.context, reduced.removed_objects,
-                                  reduced.removed_attributes))
+            add(
+                f"{key}/reduce",
+                (reduced.context, reduced.removed_objects, reduced.removed_attributes),
+            )
 
             add(f"{key}/json", context_to_json(context))
             write_csv(context, f"{tmp}/{key}.csv")
@@ -179,11 +192,15 @@ def outputs() -> dict[str, str]:
                     ("asso", ASSO(output="dataframe")),
                 ):
                     result = estimator.fit_transform(X)
-                    add(f"{key}/{name}", (list(estimator.get_feature_names_out()),
-                                          np.asarray(result).tolist()))
+                    add(
+                        f"{key}/{name}",
+                        (list(estimator.get_feature_names_out()), np.asarray(result).tolist()),
+                    )
                 detector = ImplicationOutlierDetector(contamination="auto").fit(X)
-                add(f"{key}/outliers", (detector.rules_, detector.score_samples(X).tolist(),
-                                        detector.explain(X)))
+                add(
+                    f"{key}/outliers",
+                    (detector.rules_, detector.score_samples(X).tolist(), detector.explain(X)),
+                )
 
         # Many-valued data, scaling and nested exploration over three levels.
         data = _many_valued_data()
@@ -196,17 +213,23 @@ def outputs() -> dict[str, str]:
         }
         for name, scales in scalers.items():
             scaler = ConceptualScaler(scales=scales, output="dataframe")
-            add(f"scaling/{name}", (scaler.fit_transform(data),
-                                   list(scaler.get_feature_names_out())))
+            add(
+                f"scaling/{name}",
+                (scaler.fit_transform(data), list(scaler.get_feature_names_out())),
+            )
         mvc = ManyValuedContext.from_dataframe(data)
-        add("scaling/unique_values", [sorted(map(str, mvc.unique_values(a)))
-                                      for a in mvc.attributes])
+        add(
+            "scaling/unique_values",
+            [sorted(map(str, mvc.unique_values(a))) for a in mvc.attributes],
+        )
         builder = ExplorationBuilder(mvc)
         root = builder.root("color", [NominalScale("color")])
         for child in builder.expand_all(root, scales=[ThresholdScale("size", [33, 66])]):
             builder.expand_all(child, scales=[ContranominalScale("shape")])
-        add("nested/three_levels",
-            _without_coordinates(exploration_view_to_nested_data(root, timeout_ms=50)))
+        add(
+            "nested/three_levels",
+            _without_coordinates(exploration_view_to_nested_data(root, timeout_ms=50)),
+        )
         add("nested/combinations", nested_combinations(root))
         html = plot_nested(root, timeout_ms=50).html
         # The page apart from its data, whose coordinates come from DimFlux.
@@ -215,15 +238,18 @@ def outputs() -> dict[str, str]:
 
 
 def _start(seed: str) -> subprocess.Popen:
-    environment = dict(os.environ, PYTHONHASHSEED=seed,
-                       PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
+    environment = dict(
+        os.environ, PYTHONHASHSEED=seed, PYTHONPATH=os.pathsep.join(p for p in sys.path if p)
+    )
     code = (
-        "import json; from tests.test_reproducibility import outputs; "
-        "print(json.dumps(outputs()))"
+        "import json; from tests.test_reproducibility import outputs; print(json.dumps(outputs()))"
     )
     return subprocess.Popen(
-        [sys.executable, "-c", code], env=environment, stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE, text=True,
+        [sys.executable, "-c", code],
+        env=environment,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
         cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     )
 
@@ -238,7 +264,6 @@ def test_outputs_do_not_depend_on_the_hash_seed():
     first = runs[SEEDS[0]]
     assert len(first) > 200
     differ = sorted(
-        name for name in first
-        if any(run.get(name) != first[name] for run in runs.values())
+        name for name in first if any(run.get(name) != first[name] for run in runs.values())
     )
     assert not differ, f"{len(differ)} outputs change with PYTHONHASHSEED: {differ}"

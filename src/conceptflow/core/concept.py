@@ -42,12 +42,8 @@ class Concept:
         # operator.index turns numpy integers into Python ints (and rejects
         # floats), so concepts built from np.flatnonzero etc. hash, compare
         # and encode as bitsets exactly like the ones ConceptFlow computes.
-        object.__setattr__(
-            self, "extent", frozenset(operator.index(i) for i in self.extent)
-        )
-        object.__setattr__(
-            self, "intent", frozenset(operator.index(i) for i in self.intent)
-        )
+        object.__setattr__(self, "extent", frozenset(operator.index(i) for i in self.extent))
+        object.__setattr__(self, "intent", frozenset(operator.index(i) for i in self.intent))
 
     @classmethod
     def _from_indices(cls, extent: frozenset[int], intent: frozenset[int]) -> "Concept":

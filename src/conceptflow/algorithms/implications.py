@@ -90,18 +90,13 @@ class Implication:
         return tuple(context.attributes[i] for i in sorted(self.conclusion))
 
     def __repr__(self) -> str:
-        return (
-            f"Implication(premise={sorted(self.premise)}, "
-            f"conclusion={sorted(self.conclusion)})"
-        )
+        return f"Implication(premise={sorted(self.premise)}, conclusion={sorted(self.conclusion)})"
 
 
 def _powerset(n_attributes: int):
     """Yield every subset of range(n_attributes), smallest first."""
     attributes = range(n_attributes)
-    return chain.from_iterable(
-        combinations(attributes, size) for size in range(n_attributes + 1)
-    )
+    return chain.from_iterable(combinations(attributes, size) for size in range(n_attributes + 1))
 
 
 def compute_canonical_basis_bruteforce(context: FormalContext) -> list[Implication]:
@@ -289,9 +284,7 @@ class _ImplicationStore:
 CANONICAL_BASIS_ALGORITHMS = ("lincbo", "nextclosure")
 
 
-def compute_canonical_basis(
-    context: FormalContext, algorithm: str = "lincbo"
-) -> list[Implication]:
+def compute_canonical_basis(context: FormalContext, algorithm: str = "lincbo") -> list[Implication]:
     """
     Compute the Duquenne-Guigues (stem) basis of a formal context.
 
@@ -672,9 +665,8 @@ def compute_luxenburger_basis(
     else:
         uppers_by_extent: dict[int, tuple[int, int]] = {}
         for concept in concepts:
-            if (
-                any(g >= context.n_objects for g in concept.extent)
-                or any(m >= context.n_attributes for m in concept.intent)
+            if any(g >= context.n_objects for g in concept.extent) or any(
+                m >= context.n_attributes for m in concept.intent
             ):
                 raise ValueError(
                     f"Concept {concept!r} has indices outside the context "
@@ -692,11 +684,7 @@ def compute_luxenburger_basis(
 
         # Lower neighbours: the maximal extents among A ∩ m' for m not in B
         # (see hasse._lower_cover_indices_from_context).
-        candidates = {
-            extent & columns[m]
-            for m in range(bits.n_attributes)
-            if not intent >> m & 1
-        }
+        candidates = {extent & columns[m] for m in range(bits.n_attributes) if not intent >> m & 1}
         candidates.discard(extent)
 
         maximal: list[int] = []

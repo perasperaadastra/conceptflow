@@ -54,9 +54,7 @@ class _BooleanFactorization(ClassNamePrefixFeaturesOutMixin, TransformerMixin, B
         if self.output not in {"array", "dataframe", "sparse"}:
             raise ValueError('output must be "array", "dataframe", or "sparse".')
         n = self.n_components
-        if n is not None and (
-            isinstance(n, bool) or not isinstance(n, numbers.Integral) or n < 1
-        ):
+        if n is not None and (isinstance(n, bool) or not isinstance(n, numbers.Integral) or n < 1):
             raise ValueError("n_components must be None or a positive integer.")
 
     def _check_fit_input(self, X) -> np.ndarray:
@@ -82,9 +80,7 @@ class _BooleanFactorization(ClassNamePrefixFeaturesOutMixin, TransformerMixin, B
 
     def _finish_fit(self, data: np.ndarray, components: list[np.ndarray]) -> None:
         n_features = data.shape[1]
-        self.components_ = (
-            np.array(components, dtype=bool).reshape(len(components), n_features)
-        )
+        self.components_ = np.array(components, dtype=bool).reshape(len(components), n_features)
         self.n_components_ = len(components)
         self._n_features_out = self.n_components_
 

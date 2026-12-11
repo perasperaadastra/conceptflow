@@ -45,8 +45,11 @@ GENERAL = {"red": {"warm", "bright"}, "blue": {"cold"}, "green": {"cold", "brigh
 
 
 def is_missing(value):
-    return value is None or value is pd.NA or value == "?" or (
-        isinstance(value, float) and np.isnan(value)
+    return (
+        value is None
+        or value is pd.NA
+        or value == "?"
+        or (isinstance(value, float) and np.isnan(value))
     )
 
 
@@ -93,14 +96,18 @@ def relations(table):
         ),
         "ordinal ge": (
             OrdinalScale("grade", LEVELS, mode="ge"),
-            {f"grade>={k}": (lambda k: lambda v: LEVELS.index(v) >= LEVELS.index(k))(k)
-             for k in LEVELS},
+            {
+                f"grade>={k}": (lambda k: lambda v: LEVELS.index(v) >= LEVELS.index(k))(k)
+                for k in LEVELS
+            },
             LEVELS,
         ),
         "ordinal le": (
             OrdinalScale("grade", LEVELS, mode="le"),
-            {f"grade<={k}": (lambda k: lambda v: LEVELS.index(v) <= LEVELS.index(k))(k)
-             for k in LEVELS},
+            {
+                f"grade<={k}": (lambda k: lambda v: LEVELS.index(v) <= LEVELS.index(k))(k)
+                for k in LEVELS
+            },
             LEVELS,
         ),
         "ordinal exact": (
@@ -110,10 +117,16 @@ def relations(table):
         ),
         "interordinal": (
             InterordinalScale("grade", LEVELS),
-            {**{f"grade<={k}": (lambda k: lambda v: LEVELS.index(v) <= LEVELS.index(k))(k)
-                for k in LEVELS},
-             **{f"grade>={k}": (lambda k: lambda v: LEVELS.index(v) >= LEVELS.index(k))(k)
-                for k in LEVELS}},
+            {
+                **{
+                    f"grade<={k}": (lambda k: lambda v: LEVELS.index(v) <= LEVELS.index(k))(k)
+                    for k in LEVELS
+                },
+                **{
+                    f"grade>={k}": (lambda k: lambda v: LEVELS.index(v) >= LEVELS.index(k))(k)
+                    for k in LEVELS
+                },
+            },
             LEVELS,
         ),
         "biordinal": (
@@ -122,16 +135,23 @@ def relations(table):
             LEVELS,
         ),
         "biordinal textbook": (
-            BiordinalScale("grade", lower=["low", "mid"], upper=["high"],
-                           names={"high": "top grade"}),
-            {"grade<=low": lambda v: v == "low", "grade<=mid": lambda v: v in ("low", "mid"),
-             "top grade": lambda v: v == "high"},
+            BiordinalScale(
+                "grade", lower=["low", "mid"], upper=["high"], names={"high": "top grade"}
+            ),
+            {
+                "grade<=low": lambda v: v == "low",
+                "grade<=mid": lambda v: v in ("low", "mid"),
+                "top grade": lambda v: v == "high",
+            },
             LEVELS,
         ),
         "biordinal thresholds": (
             BiordinalScale("size", lower_thresholds=[33, 10], upper_thresholds=[66]),
-            {"size<=10": lambda v: v <= 10, "size<=33": lambda v: v <= 33,
-             "size>=66": lambda v: v >= 66},
+            {
+                "size<=10": lambda v: v <= 10,
+                "size<=33": lambda v: v <= 33,
+                "size>=66": lambda v: v >= 66,
+            },
             None,  # open domain
         ),
         "threshold": (
@@ -146,26 +166,34 @@ def relations(table):
         ),
         "threshold both": (
             ThresholdScale("size", THRESHOLDS, mode="both"),
-            {**{f"size<={t}": (lambda t: lambda v: v <= t)(t) for t in THRESHOLDS},
-             **{f"size>={t}": (lambda t: lambda v: v >= t)(t) for t in THRESHOLDS}},
+            {
+                **{f"size<={t}": (lambda t: lambda v: v <= t)(t) for t in THRESHOLDS},
+                **{f"size>={t}": (lambda t: lambda v: v >= t)(t) for t in THRESHOLDS},
+            },
             None,
         ),
         "threshold quantiles": (
             ThresholdScale.from_quantiles("size", QUANTILES, mode="both"),
-            {**{f"size<={t}": (lambda t: lambda v: v <= t)(t) for t in quantiles},
-             **{f"size>={t}": (lambda t: lambda v: v >= t)(t) for t in quantiles}},
+            {
+                **{f"size<={t}": (lambda t: lambda v: v <= t)(t) for t in quantiles},
+                **{f"size>={t}": (lambda t: lambda v: v >= t)(t) for t in quantiles},
+            },
             None,
         ),
         "dichotomic": (
             DichotomicScale("flag"),
-            {"flag=True": lambda v: v is True or v == True,  # noqa: E712
-             "flag=False": lambda v: v is False or v == False},  # noqa: E712
+            {
+                "flag=True": lambda v: v is True or v == True,  # noqa: E712
+                "flag=False": lambda v: v is False or v == False,  # noqa: E712
+            },
             [True, False],
         ),
         "general": (
             GeneralScale("color", GENERAL, attribute_order=["warm", "cold", "bright"]),
-            {name: (lambda name: lambda v: name in GENERAL[v])(name)
-             for name in ["warm", "cold", "bright"]},
+            {
+                name: (lambda name: lambda v: name in GENERAL[v])(name)
+                for name in ["warm", "cold", "bright"]
+            },
             list(GENERAL),
         ),
     }
@@ -225,8 +253,12 @@ def test_missing_values_are_scaled_as_documented(table, scale_name, missing):
 
 @given(tables(), st.sampled_from(["false", "unknown"]))
 def test_the_outputs_agree(table, missing):
-    scales = [ContranominalScale("color"), OrdinalScale("grade", LEVELS),
-              ThresholdScale("size", THRESHOLDS), DichotomicScale("flag")]
+    scales = [
+        ContranominalScale("color"),
+        OrdinalScale("grade", LEVELS),
+        ThresholdScale("size", THRESHOLDS),
+        DichotomicScale("flag"),
+    ]
     if all(is_missing(v) for v in table["color"]):
         scales = scales[1:]
     frame = ConceptualScaler(scales=scales, output="dataframe", missing=missing).fit_transform(
@@ -253,9 +285,7 @@ def test_the_outputs_agree(table, missing):
         np.testing.assert_array_equal(context.unknown, unknown)
         np.testing.assert_array_equal(context.certain, np.nan_to_num(array) == 1)
         with pytest.raises(ValueError):
-            ConceptualScaler(scales=scales, output="sparse", missing="unknown").fit_transform(
-                table
-            )
+            ConceptualScaler(scales=scales, output="sparse", missing="unknown").fit_transform(table)
     assert tuple(context.attributes) == tuple(names)
     assert tuple(context.objects) == tuple(table.index)
 
@@ -266,9 +296,9 @@ def test_unseen_values_are_ignored_or_refused(train, test):
     unseen = [v for v in test["color"] if v not in seen]
     for scale in (NominalScale("color"), ContranominalScale("color")):
         strict = ConceptualScaler(scales=[scale], output="dataframe").fit(train)
-        lenient = ConceptualScaler(
-            scales=[scale], output="dataframe", handle_unknown="ignore"
-        ).fit(train)
+        lenient = ConceptualScaler(scales=[scale], output="dataframe", handle_unknown="ignore").fit(
+            train
+        )
         if unseen:
             with pytest.raises(ValueError, match="vocabulary"):
                 strict.transform(test)

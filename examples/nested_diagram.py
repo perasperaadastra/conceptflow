@@ -27,6 +27,9 @@ def build_many_valued_context() -> ManyValuedContext:
     """
     Build a synthetic many-valued context.
     """
+    # One row per object, one column per attribute, as in a spreadsheet; the
+    # formatter would put every value on its own line.
+    # fmt: off
     df = pd.DataFrame(
         {
             "coma": [
@@ -67,6 +70,7 @@ def build_many_valued_context() -> ManyValuedContext:
         },
         index=[f"C{i}" for i in range(1, 43)],
     )
+    # fmt: on
 
     return ManyValuedContext.from_dataframe(df)
 
@@ -172,7 +176,6 @@ def main() -> None:
     path_default = fig_default.open("nested_diagram_diabetes_previews.html")
 
     print(f"Wrote and opened {path_default}")
-
 
 
 if __name__ == "__main__":

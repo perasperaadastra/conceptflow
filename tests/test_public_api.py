@@ -136,6 +136,7 @@ def test_validation_public_api_imports():
 
     assert check_binary_context_input is not None
 
+
 def test_visualization_public_api_imports():
     from conceptflow.visualization import (
         GraphData,
@@ -167,6 +168,7 @@ def test_visualization_public_api_imports():
     assert render_graph_data_html is not None
     assert render_with_d3 is not None
 
+
 def test_exploration_public_api_imports():
     from conceptflow.exploration import (
         ExplorationBuilder,
@@ -175,6 +177,7 @@ def test_exploration_public_api_imports():
 
     assert ExplorationBuilder is not None
     assert ExplorationView is not None
+
 
 def test_rule_mining_and_incomplete_context_public_api_imports():
     from conceptflow import IncompleteContext
@@ -211,7 +214,15 @@ def test_scale_measure_and_order_index_public_api_imports():
     )
     from conceptflow.visualization import layout_positions
 
-    for function in (scale_measure, is_scale_measure, scale_measure_problems, refines,
-                     concept_levels, lattice_width, lattice_height, incomparable_pairs,
-                     layout_positions):
+    for function in (
+        scale_measure,
+        is_scale_measure,
+        scale_measure_problems,
+        refines,
+        concept_levels,
+        lattice_width,
+        lattice_height,
+        incomparable_pairs,
+        layout_positions,
+    ):
         assert callable(function)

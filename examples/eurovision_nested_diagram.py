@@ -88,8 +88,23 @@ HISTORICAL_CLUSTERS = {
     "Former Yugoslavia": ["BA", "CS", "HR", "ME", "MK", "RS", "SI", "YU"],
     "Former Eastern Bloc": ["AL", "BG", "CZ", "HU", "PL", "RO", "SK"],
     "Western Bloc": [
-        "AU", "BE", "DE", "DK", "ES", "FR", "GB", "GB-WLS", "GR",
-        "IL", "IS", "IT", "LU", "NL", "NO", "PT", "TR",
+        "AU",
+        "BE",
+        "DE",
+        "DK",
+        "ES",
+        "FR",
+        "GB",
+        "GB-WLS",
+        "GR",
+        "IL",
+        "IS",
+        "IT",
+        "LU",
+        "NL",
+        "NO",
+        "PT",
+        "TR",
     ],
     "Neutral": ["AD", "AT", "CH", "FI", "IE", "MC", "SE", "SM"],
     "Non-Aligned Movement": ["CY", "MA", "MT"],
@@ -97,8 +112,27 @@ HISTORICAL_CLUSTERS = {
 
 POLITICAL_CLUSTERS = {
     "EU Eurozone": [
-        "AT", "BE", "BG", "HR", "CY", "EE", "FI", "FR", "DE", "GR", "IE",
-        "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES",
+        "AT",
+        "BE",
+        "BG",
+        "HR",
+        "CY",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GR",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "MT",
+        "NL",
+        "PT",
+        "SK",
+        "SI",
+        "ES",
     ],
     "EU Non-Eurozone": ["CZ", "DK", "HU", "PL", "RO", "SE"],
     "EU Candidates": ["AL", "BA", "GE", "MD", "ME", "MK", "RS", "TR", "UA"],
@@ -133,10 +167,7 @@ def got_cluster_support(
     if cluster_name is None:
         return False
     cluster_members = cluster_dict[cluster_name]
-    eligible_members = [
-        m for m in cluster_members
-        if m != winner_country and m in eligible_voters
-    ]
+    eligible_members = [m for m in cluster_members if m != winner_country and m in eligible_voters]
     if not eligible_members:
         return False
     avg_points = sum(votes.get(m, 0) for m in eligible_members) / len(eligible_members)
@@ -338,18 +369,14 @@ def dump_subdirect_d3_json(root, out_path) -> None:
     # Subdirect decomposition: for each outer concept, find which inner
     # template nodes are filled by its newly introduced objects.
     inner_node_extent: dict[str, set[str]] = {
-        node.node_id: set(node.metadata["extent"])
-        for node in inner_gd.nodes
+        node.node_id: set(node.metadata["extent"]) for node in inner_gd.nodes
     }
 
     filled_inner: dict[str, list[str]] = {}
     for concept in outer_lattice.concepts:
         cid = concept.stable_id()
         new_objs = set(by_concept_objs[cid])
-        filled_inner[cid] = [
-            iid for iid, iext in inner_node_extent.items()
-            if iext & new_objs
-        ]
+        filled_inner[cid] = [iid for iid, iext in inner_node_extent.items() if iext & new_objs]
 
     # Assemble JSON.
     d3 = {
@@ -369,10 +396,7 @@ def dump_subdirect_d3_json(root, out_path) -> None:
                 }
                 for node in outer_gd.nodes
             ],
-            "links": [
-                {"source": e.source, "target": e.target}
-                for e in outer_gd.edges
-            ],
+            "links": [{"source": e.source, "target": e.target} for e in outer_gd.edges],
         },
         "inner_template": {
             "nodes": [
@@ -389,10 +413,7 @@ def dump_subdirect_d3_json(root, out_path) -> None:
                 }
                 for node in inner_gd.nodes
             ],
-            "links": [
-                {"source": e.source, "target": e.target}
-                for e in inner_gd.edges
-            ],
+            "links": [{"source": e.source, "target": e.target} for e in inner_gd.edges],
         },
     }
 
@@ -432,9 +453,9 @@ def compute_implication_basis(root) -> list[dict]:
 
     outer_names = list(outer_ctx.attributes)
     inner_names = list(inner_ctx.attributes)
-    n_outer     = len(outer_names)
-    n_obj       = outer_ctx.n_objects
-    obj_names   = list(outer_ctx.objects)
+    n_outer = len(outer_names)
+    n_obj = outer_ctx.n_objects
+    obj_names = list(outer_ctx.objects)
 
     # K = K_outer | K_inner: the apposition context (same objects, disjoint
     # attribute sets side by side) that the canonical basis is computed over.
@@ -488,12 +509,18 @@ def compute_implication_basis(root) -> list[dict]:
                 if P <= combined and not ((P | Pcl_minus_P) <= combined):
                     n_unfilled += 1
 
-        results.append(dict(
-            premise=prem_names, conclusion=conc_names, objects=objs,
-            premise_outer=prem_outer, premise_inner=prem_inner,
-            concl_outer=conc_outer, concl_inner=conc_inner,
-            unfilled_pairs=n_unfilled,
-        ))
+        results.append(
+            dict(
+                premise=prem_names,
+                conclusion=conc_names,
+                objects=objs,
+                premise_outer=prem_outer,
+                premise_inner=prem_inner,
+                concl_outer=conc_outer,
+                concl_inner=conc_inner,
+                unfilled_pairs=n_unfilled,
+            )
+        )
     return results
 
 
@@ -505,21 +532,19 @@ def print_implication_report(basis: list[dict]) -> None:
 
     for k, imp in enumerate(basis):
         po, pi = imp["premise_outer"], imp["premise_inner"]
-        co, ci = imp["concl_outer"],   imp["concl_inner"]
+        co, ci = imp["concl_outer"], imp["concl_inner"]
         if not imp["objects"]:
             itype = "impossible premise (vacuous)"
         else:
-            prem_side = ("outer + inner" if po and pi else
-                         "outer" if po else "inner")
-            conc_side = ("outer + inner" if co and ci else
-                         "outer" if co else "inner")
+            prem_side = "outer + inner" if po and pi else "outer" if po else "inner"
+            conc_side = "outer + inner" if co and ci else "outer" if co else "inner"
             itype = f"{prem_side} → {conc_side}"
 
-        prem = ", ".join(imp["premise"])   or "∅"
+        prem = ", ".join(imp["premise"]) or "∅"
         conc = ", ".join(imp["conclusion"]) or "∅"
         objs = ", ".join(imp["objects"])
 
-        print(f"\n[{k+1}]  {{{prem}}}  →  {{{conc}}}")
+        print(f"\n[{k + 1}]  {{{prem}}}  →  {{{conc}}}")
         print(f"     Type   : {itype}")
         print(f"     Objects ({len(imp['objects'])}): {objs if objs else '(none — vacuous)'}")
         print(f"     Diagram: causes {imp['unfilled_pairs']} unfilled (outer, inner) pairs")

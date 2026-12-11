@@ -104,9 +104,7 @@ def test_layered_layout_handles_very_deep_lattices():
 
     # Bottom-first node order used to recurse once per level.
     n = 3000
-    nodes = [
-        GraphNode(f"n{i}", "", "", concept=None, metadata={}) for i in reversed(range(n))
-    ]
+    nodes = [GraphNode(f"n{i}", "", "", concept=None, metadata={}) for i in reversed(range(n))]
     edges = [GraphEdge(f"n{i + 1}", f"n{i}") for i in range(n - 1)]
 
     laid_out = layered_layout(GraphData(nodes=nodes, edges=edges)).node_map()

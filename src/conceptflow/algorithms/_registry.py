@@ -21,9 +21,7 @@ ENUMERATION_ALGORITHM_ALIASES = {
     "cbo": "closebyone",
 }
 
-SUPPORTED_ENUMERATION_ALGORITHMS = frozenset(
-    ENUMERATION_ALGORITHM_ALIASES.values()
-)
+SUPPORTED_ENUMERATION_ALGORITHMS = frozenset(ENUMERATION_ALGORITHM_ALIASES.values())
 
 
 def normalize_enumeration_algorithm(name: str) -> str:

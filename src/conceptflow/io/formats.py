@@ -57,7 +57,9 @@ def context_from_json(text: str) -> FormalContext:
     if isinstance(data, dict):
         try:
             objects, attributes, incidence = (
-                data["objects"], data["attributes"], data["incidence"]
+                data["objects"],
+                data["attributes"],
+                data["incidence"],
             )
         except KeyError as exc:
             raise ValueError(
@@ -88,9 +90,7 @@ def context_from_json(text: str) -> FormalContext:
     objects = _json_names(objects, "objects")
     attributes = _json_names(attributes, "attributes")
     if len(rows) != len(objects):
-        raise ValueError(
-            f"The JSON context names {len(objects)} objects but has {len(rows)} rows."
-        )
+        raise ValueError(f"The JSON context names {len(objects)} objects but has {len(rows)} rows.")
 
     incidence = np.zeros((len(objects), len(attributes)), dtype=bool)
     for i, indices in enumerate(rows):

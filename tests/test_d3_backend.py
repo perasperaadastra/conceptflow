@@ -13,10 +13,12 @@ from conceptflow.visualization import (
 
 def make_lattice():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 0],
-            [1, 1],
-        ]),
+        np.array(
+            [
+                [1, 0],
+                [1, 1],
+            ]
+        ),
         objects=["g1", "g2"],
         attributes=["m1", "m2"],
     )
@@ -69,6 +71,7 @@ def test_plot_lattice_d3_backend_returns_html_figure():
 
     assert isinstance(fig, HTMLFigure)
     assert "Concept lattice" in fig.html
+
 
 def test_render_graph_data_html_accepts_custom_title():
     lattice = make_lattice()
@@ -130,9 +133,7 @@ def test_d3_uses_reduced_labels():
         attributes = [
             a for j, a in enumerate(ctx.attributes) if lattice.attribute_concept(j) == concept
         ]
-        objects = [
-            g for i, g in enumerate(ctx.objects) if lattice.object_concept(i) == concept
-        ]
+        objects = [g for i, g in enumerate(ctx.objects) if lattice.object_concept(i) == concept]
         assert node["attribute_text"] == ", ".join(sorted(attributes))
         assert node["object_text"] == ", ".join(sorted(objects))
     assert "labelForNode(d));" not in render_graph_data_html(graph_data)

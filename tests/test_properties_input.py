@@ -129,12 +129,31 @@ def test_csv_files_from_windows_read_the_same(tmp_path_factory, context):
 
 
 json_values = st.recursive(
-    st.none() | st.booleans() | st.integers(-3, 5) | st.floats(allow_nan=False)
+    st.none()
+    | st.booleans()
+    | st.integers(-3, 5)
+    | st.floats(allow_nan=False)
     | st.text(max_size=4),
-    lambda children: st.lists(children, max_size=4)
-    | st.dictionaries(st.sampled_from(["ObjNames", "Params", "AttrNames", "Count", "Data",
-                                       "Inds", "objects", "attributes", "incidence"]),
-                      children, max_size=4),
+    lambda children: (
+        st.lists(children, max_size=4)
+        | st.dictionaries(
+            st.sampled_from(
+                [
+                    "ObjNames",
+                    "Params",
+                    "AttrNames",
+                    "Count",
+                    "Data",
+                    "Inds",
+                    "objects",
+                    "attributes",
+                    "incidence",
+                ]
+            ),
+            children,
+            max_size=4,
+        )
+    ),
     max_leaves=12,
 )
 
@@ -154,8 +173,10 @@ def test_json_reader_reads_or_refuses_altered_contexts(data, context):
     path = []
     node = document
     while isinstance(node, (list, dict)) and node and data.draw(st.booleans(), label="deeper"):
-        key = data.draw(st.sampled_from(list(range(len(node))) if isinstance(node, list)
-                                        else list(node)), label="key")
+        key = data.draw(
+            st.sampled_from(list(range(len(node))) if isinstance(node, list) else list(node)),
+            label="key",
+        )
         path.append(key)
         node = node[key]
     if not path:
@@ -174,8 +195,28 @@ def test_json_reader_reads_or_refuses_altered_contexts(data, context):
 # Cells, whatever container they come in
 # ---------------------------------------------------------------------------
 
-READABLE = [True, False, 1, 0, 2, -1, 0.5, np.int64(3), np.float32(0.25), "1", "0", "x", "X",
-            ".", "", "true", "False", " 1 ", "0.0", "×"]
+READABLE = [
+    True,
+    False,
+    1,
+    0,
+    2,
+    -1,
+    0.5,
+    np.int64(3),
+    np.float32(0.25),
+    "1",
+    "0",
+    "x",
+    "X",
+    ".",
+    "",
+    "true",
+    "False",
+    " 1 ",
+    "0.0",
+    "×",
+]
 UNREADABLE = ["yes", "?", "2", "1.5", "-1", "1e3", "nan", "inf", "no"]
 MISSING = [np.nan, None, pd.NA, float("inf"), -float("inf")]
 
@@ -196,8 +237,13 @@ def read(X):
         return ("ValueError", str(error)[:40])
 
 
-@given(st.lists(st.lists(st.sampled_from(READABLE + UNREADABLE), min_size=2, max_size=2),
-                min_size=1, max_size=3))
+@given(
+    st.lists(
+        st.lists(st.sampled_from(READABLE + UNREADABLE), min_size=2, max_size=2),
+        min_size=1,
+        max_size=3,
+    )
+)
 def test_a_table_is_read_the_same_in_every_container(rows):
     expected = None
     try:
@@ -212,13 +258,21 @@ def test_a_table_is_read_the_same_in_every_container(rows):
             assert got == expected, (name, rows, got)
 
 
-@given(st.lists(st.lists(st.sampled_from(READABLE + MISSING + [1j]), min_size=2, max_size=2),
-                min_size=1, max_size=3))
+@given(
+    st.lists(
+        st.lists(st.sampled_from(READABLE + MISSING + [1j]), min_size=2, max_size=2),
+        min_size=1,
+        max_size=3,
+    )
+)
 def test_missing_and_complex_cells_are_refused_with_value_error(rows):
     bad = any(
-        v is None or v is pd.NA or isinstance(v, complex)
+        v is None
+        or v is pd.NA
+        or isinstance(v, complex)
         or (isinstance(v, float) and not np.isfinite(v))
-        for row in rows for v in row
+        for row in rows
+        for v in row
     )
     for name, X in containers(rows):
         if bad:

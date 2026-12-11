@@ -89,11 +89,13 @@ def render_graph_data_html(
         node["attribute_text"] = _join_labels(attributes, max_label_items)
         node["object_text"] = _join_labels(objects, max_label_items)
     data_json = script_json(data)
-    settings_json = json.dumps({
-        "autoHeight": page["auto_height"],
-        "showAttributeLabels": bool(show_attribute_labels),
-        "showObjectLabels": bool(show_object_labels),
-    })
+    settings_json = json.dumps(
+        {
+            "autoHeight": page["auto_height"],
+            "showAttributeLabels": bool(show_attribute_labels),
+            "showObjectLabels": bool(show_object_labels),
+        }
+    )
 
     return f"""
 <!DOCTYPE html>
@@ -251,7 +253,7 @@ def render_graph_data_html(
     font-style: italic;
   }}
 
-  {page['css']}
+  {page["css"]}
 </style>
 </head>
 <body>

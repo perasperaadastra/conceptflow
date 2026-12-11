@@ -89,10 +89,18 @@ def _reduced_labels(lattice):
     ctx = lattice.context
     return [
         (
-            ", ".join(sorted(a for j, a in enumerate(ctx.attributes)
-                             if lattice.attribute_concept(j) == concept)) or None,
-            ", ".join(sorted(g for i, g in enumerate(ctx.objects)
-                             if lattice.object_concept(i) == concept)) or None,
+            ", ".join(
+                sorted(
+                    a
+                    for j, a in enumerate(ctx.attributes)
+                    if lattice.attribute_concept(j) == concept
+                )
+            )
+            or None,
+            ", ".join(
+                sorted(g for i, g in enumerate(ctx.objects) if lattice.object_concept(i) == concept)
+            )
+            or None,
         )
         for concept in lattice.concepts
     ]
@@ -117,9 +125,7 @@ LINE_CASES = {
 def test_line_diagram_page(open_page, case):
     context, layout = LINE_CASES[case]
     lattice = ConceptLattice.from_context(context)
-    page, errors = open_page(
-        plot_lattice(lattice, layout=layout, max_label_items=None).html
-    )
+    page, errors = open_page(plot_lattice(lattice, layout=layout, max_label_items=None).html)
     drawn = page.evaluate("""() => [...document.querySelectorAll('g.node-group')].map(g => {
         const c = g.querySelector('circle').getBoundingClientRect();
         const hit = document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2);
@@ -142,11 +148,14 @@ def test_line_diagram_page(open_page, case):
 def _three_level_view(df=None):
     if df is None:
         rng = np.random.default_rng(0)
-        df = pd.DataFrame({
-            "color": rng.choice(["red", "blue", "green"], 30),
-            "size": rng.uniform(0, 100, 30).round(),
-            "shape": rng.choice(["round", "square"], 30),
-        }, index=[f"item{i}" for i in range(30)])
+        df = pd.DataFrame(
+            {
+                "color": rng.choice(["red", "blue", "green"], 30),
+                "size": rng.uniform(0, 100, 30).round(),
+                "shape": rng.choice(["round", "square"], 30),
+            },
+            index=[f"item{i}" for i in range(30)],
+        )
     builder = ExplorationBuilder(ManyValuedContext.from_dataframe(df))
     root = builder.root("color", [NominalScale("color")])
     builder.expand_all(root, scales=[ThresholdScale("size", [33, 66])])
@@ -224,11 +233,14 @@ def _check_drawn_states(page):
 def test_nested_levels_are_drawn_as_their_data(open_page):
     # All green items are small, so "green and large" is hollow and must not
     # be entered, although the green items' own view has a "large" concept.
-    df = pd.DataFrame({
-        "color": ["red", "red", "blue", "blue", "green", "green"],
-        "size": [10, 80, 50, 90, 10, 20],
-        "shape": ["round", "square", "round", "square", "round", "square"],
-    }, index=[f"item{i}" for i in range(6)])
+    df = pd.DataFrame(
+        {
+            "color": ["red", "red", "blue", "blue", "green", "green"],
+            "size": [10, 80, 50, 90, 10, 20],
+            "shape": ["round", "square", "round", "square", "round", "square"],
+        },
+        index=[f"item{i}" for i in range(6)],
+    )
     page, errors = open_page(plot_nested(_three_level_view(df)).html)
     outer = page.locator("#conceptflow-nested-svg g.node-group > circle.node-with-child")
     seen = {"level 2": 0, "level 3": 0, "hollow": 0}
@@ -280,11 +292,14 @@ def test_entered_views_look_like_their_previews(open_page):
     # another top or bottom node to turn it upright by.) Scales that are not
     # chains, so a wrong angle shows; on every level.
     rng = np.random.default_rng(3)
-    df = pd.DataFrame({
-        "color": rng.choice(["red", "blue", "green"], 24),
-        "shape": rng.choice(["round", "square", "oval"], 24),
-        "size": rng.choice([10, 50, 90], 24),
-    }, index=[f"item{i}" for i in range(24)])
+    df = pd.DataFrame(
+        {
+            "color": rng.choice(["red", "blue", "green"], 24),
+            "shape": rng.choice(["round", "square", "oval"], 24),
+            "size": rng.choice([10, 50, 90], 24),
+        },
+        index=[f"item{i}" for i in range(24)],
+    )
     builder = ExplorationBuilder(ManyValuedContext.from_dataframe(df))
     root = builder.root("color", [NominalScale("color")])
     builder.expand_all(root, scales=[NominalScale("shape")])
@@ -294,14 +309,20 @@ def test_entered_views_look_like_their_previews(open_page):
     compared = {"level 2": 0, "level 3": 0}
     previews = page.evaluate(_PREVIEWS)
     for i, preview in enumerate(previews):
-        _click_centre(page, page.locator(
-            "#conceptflow-nested-svg g.node-group > circle.node-with-child").nth(i))
+        _click_centre(
+            page,
+            page.locator("#conceptflow-nested-svg g.node-group > circle.node-with-child").nth(i),
+        )
         _same_drawing(preview, page.evaluate(_VIEW))
         compared["level 2"] += 1
         inner_previews = page.evaluate(_PREVIEWS)
         for j, inner_preview in enumerate(inner_previews):
-            _click_centre(page, page.locator(
-                "#conceptflow-nested-svg g.node-group > circle.node-with-child").nth(j))
+            _click_centre(
+                page,
+                page.locator("#conceptflow-nested-svg g.node-group > circle.node-with-child").nth(
+                    j
+                ),
+            )
             _same_drawing(inner_preview, page.evaluate(_VIEW))
             compared["level 3"] += 1
             page.click("#conceptflow-back")
@@ -323,7 +344,8 @@ def _nested(context, outer, inner, **options):
 
 def test_nested_page_shows_names_and_saves_files(open_page):
     outer = FormalContext.from_array(
-        [[1, 0, 1], [0, 1, 1], [1, 1, 0]], objects=["p", "q", "r"],
+        [[1, 0, 1], [0, 1, 1], [1, 1, 0]],
+        objects=["p", "q", "r"],
         attributes=["color!=red", "a=yes", "has_limbs"],
     )
     inner = FormalContext.from_array([[1], [0], [1]], objects=["p", "q", "r"], attributes=["b=yes"])
@@ -354,7 +376,7 @@ def test_nested_bubbles_do_not_overlap(open_page):
         return [b.x + b.width / 2, b.y + b.height / 2, b.width / 2];
     })""")
     for i, (x, y, r) in enumerate(bubbles):
-        for x2, y2, r2 in bubbles[i + 1:]:
+        for x2, y2, r2 in bubbles[i + 1 :]:
             assert np.hypot(x - x2, y - y2) >= r + r2 - 0.5
     assert errors == []
 
@@ -415,8 +437,10 @@ def test_several_figures_in_one_notebook_page(open_page):
     # The pages fill the window when saved, but in a notebook (whose frame
     # grows to the page) the drawing is 700 px high and as wide as the cell.
     for frame, iframe in zip(frames, page.query_selector_all("iframe"), strict=True):
-        svg = frame.evaluate("() => { const b = document.querySelector('svg')"
-                             ".getBoundingClientRect(); return [b.width, b.height]; }")
+        svg = frame.evaluate(
+            "() => { const b = document.querySelector('svg')"
+            ".getBoundingClientRect(); return [b.width, b.height]; }"
+        )
         assert svg[1] == pytest.approx(700, abs=1)
         assert svg[0] == pytest.approx(iframe.bounding_box()["width"] - 282, abs=2)
     assert page.inner_text("h1") == "notebook" and errors == []
@@ -468,8 +492,7 @@ def _window_figures():
 
 @pytest.mark.parametrize("name", ["line diagram", "nested diagram"])
 def test_pages_fill_the_window_and_follow_its_size(open_page, name):
-    page, errors = open_page(_window_figures()[name].html,
-                             viewport={"width": 1600, "height": 900})
+    page, errors = open_page(_window_figures()[name].html, viewport={"width": 1600, "height": 900})
     drawing = _drawn_for_current_size(page)
     # All the window but the details panel (and the frame's border) and the
     # header, without scrolling.
@@ -531,10 +554,12 @@ def _many_objects(n=300):
     names = [f"Object number {i} with a rather long name" for i in range(n)]
     field = np.eye(4, dtype=bool)[rng.integers(0, 4, n)]
     kind = np.eye(3, dtype=bool)[rng.integers(0, 3, n)]
-    outer = FormalContext.from_array(field, objects=names,
-                                     attributes=[f"field {k}" for k in range(4)])
-    inner = FormalContext.from_array(kind, objects=names,
-                                     attributes=[f"kind {k}" for k in range(3)])
+    outer = FormalContext.from_array(
+        field, objects=names, attributes=[f"field {k}" for k in range(4)]
+    )
+    inner = FormalContext.from_array(
+        kind, objects=names, attributes=[f"kind {k}" for k in range(3)]
+    )
     return outer, inner
 
 
@@ -589,11 +614,13 @@ def test_label_buttons_and_shortened_labels(open_page):
 
 def test_hidden_labels_do_not_decide_the_pdf_kind(open_page):
     # Names outside Latin-1 force the image PDF, but only if they are shown.
-    outer = FormalContext.from_array([[1, 0, 1], [0, 1, 1], [1, 1, 0]],
-                                     objects=["α", "β", "γ"], attributes=["a", "b", "c"])
+    outer = FormalContext.from_array(
+        [[1, 0, 1], [0, 1, 1], [1, 1, 0]], objects=["α", "β", "γ"], attributes=["a", "b", "c"]
+    )
     inner = FormalContext.from_array([[1], [0], [1]], objects=["α", "β", "γ"], attributes=["d"])
-    page, errors = open_page(plot_nested(outer, inner=inner, show_object_labels=False).html,
-                             accept_downloads=True)
+    page, errors = open_page(
+        plot_nested(outer, inner=inner, show_object_labels=False).html, accept_downloads=True
+    )
     sizes = []
     for _ in range(2):
         with page.expect_download(timeout=15000) as download:
@@ -637,7 +664,10 @@ def test_pages_of_every_matrix_input(open_page, input_name):
     nested = plot_nested(outer, inner=inner, timeout_ms=200)
     page, errors = open_page(nested.html)
     outer_concepts = ConceptLattice.from_context(outer).n_concepts
-    assert page.evaluate(
-        "() => document.querySelectorAll('#conceptflow-nested-svg g.node-group').length"
-    ) == outer_concepts
+    assert (
+        page.evaluate(
+            "() => document.querySelectorAll('#conceptflow-nested-svg g.node-group').length"
+        )
+        == outer_concepts
+    )
     assert errors == []

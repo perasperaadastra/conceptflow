@@ -30,10 +30,7 @@ def is_cover(
         if middle == lower or middle == upper:
             continue
 
-        if (
-            strict_subconcept_of(lower, middle)
-            and strict_subconcept_of(middle, upper)
-        ):
+        if strict_subconcept_of(lower, middle) and strict_subconcept_of(middle, upper):
             return False
 
     return True
@@ -71,9 +68,7 @@ def _lower_cover_indices_from_context(
     for i, concept in enumerate(concepts):
         extent = extents[i]
         candidates = {
-            extent & bits.columns[m]
-            for m in range(bits.n_attributes)
-            if m not in concept.intent
+            extent & bits.columns[m] for m in range(bits.n_attributes) if m not in concept.intent
         }
         candidates.discard(extent)
 

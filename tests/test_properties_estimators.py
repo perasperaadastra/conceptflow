@@ -54,8 +54,7 @@ def test_concept_columns_are_intent_containment(data, min_support):
     train, new = data
     estimator = ConceptLatticeEstimator(min_support=min_support).fit(train)
     expected = {
-        (c.extent, c.intent)
-        for c in enumerate_concepts(context_of(train), min_support=min_support)
+        (c.extent, c.intent) for c in enumerate_concepts(context_of(train), min_support=min_support)
     }
     assert {(c.extent, c.intent) for c in estimator.concepts_} == expected
     intents = [c.intent for c in estimator.concepts_]
@@ -67,9 +66,7 @@ def test_concept_columns_are_intent_containment(data, min_support):
     assert list(estimator.get_feature_names_out()) == [c.stable_id() for c in estimator.concepts_]
 
     encoder = ConceptMembershipEncoder(output="array").fit(train)
-    assert set(encoder.concepts_) == set(
-        ConceptLatticeEstimator().fit(train).concepts_
-    )
+    assert set(encoder.concepts_) == set(ConceptLatticeEstimator().fit(train).concepts_)
     for X in (train, new):
         np.testing.assert_array_equal(
             encoder.transform(X), contains(X, [c.intent for c in encoder.concepts_])
@@ -149,19 +146,29 @@ def test_asso_reports_its_reconstruction(train, threshold):
     assert model.n_components_ <= train.shape[1]
 
 
-@given(train_and_new(), st.sampled_from([0.6, 0.9, 1.0]), st.booleans(),
-       st.sampled_from(["auto", 0.1, 0.5]))
-def test_outlier_scores_are_the_weights_of_broken_rules(data, min_confidence, exact,
-                                                        contamination):
+@given(
+    train_and_new(),
+    st.sampled_from([0.6, 0.9, 1.0]),
+    st.booleans(),
+    st.sampled_from(["auto", 0.1, 0.5]),
+)
+def test_outlier_scores_are_the_weights_of_broken_rules(data, min_confidence, exact, contamination):
     train, new = data
     detector = ImplicationOutlierDetector(
-        min_confidence=min_confidence, min_support=1, include_exact=exact,
+        min_confidence=min_confidence,
+        min_support=1,
+        include_exact=exact,
         contamination=contamination,
     ).fit(train)
     for X in (train, new):
         broken = np.array(
-            [[all(row[j] for j in premise) and not all(row[j] for j in conclusion)
-              for premise, conclusion, _, _ in detector.rules_] for row in X],
+            [
+                [
+                    all(row[j] for j in premise) and not all(row[j] for j in conclusion)
+                    for premise, conclusion, _, _ in detector.rules_
+                ]
+                for row in X
+            ],
             dtype=bool,
         ).reshape(len(X), len(detector.rules_))
         scores = detector.score_samples(X)

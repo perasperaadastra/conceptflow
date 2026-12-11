@@ -10,12 +10,14 @@ def test_boolean_lattice_context_has_no_implications():
     # Every subset of {a, b, c} is already closed (2^3 = 8 concepts), so
     # there is nothing left to force -- the canonical basis is empty.
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [1, 0, 1],
-            [0, 1, 1],
-            [1, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 0],
+                [1, 0, 1],
+                [0, 1, 1],
+                [1, 1, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3", "g4"],
         attributes=["a", "b", "c"],
     )
@@ -27,22 +29,21 @@ def test_two_of_three_implies_the_third():
     # Only single attributes or all three ever co-occur, so any two
     # attributes together force the third.
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 1],
-            [1, 0, 0],
-            [0, 1, 0],
-            [0, 0, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 1],
+                [1, 0, 0],
+                [0, 1, 0],
+                [0, 0, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3", "g4"],
         attributes=["a", "b", "c"],
     )
 
     basis = compute_canonical_basis(ctx)
 
-    rules = {
-        (imp.premise_names(ctx), imp.conclusion_names(ctx))
-        for imp in basis
-    }
+    rules = {(imp.premise_names(ctx), imp.conclusion_names(ctx)) for imp in basis}
 
     assert rules == {
         (("a", "b"), ("c",)),
@@ -88,7 +89,8 @@ def test_basis_is_sound_and_complete_against_bruteforce_concepts():
     # intent (completeness: the basis must forbid everything that both the
     # bruteforce enumeration and the basis agree is impossible).
     all_attribute_sets = [
-        frozenset(s) for r in range(ctx.n_attributes + 1)
+        frozenset(s)
+        for r in range(ctx.n_attributes + 1)
         for s in __import__("itertools").combinations(range(ctx.n_attributes), r)
     ]
     for attrs in all_attribute_sets:
@@ -97,12 +99,14 @@ def test_basis_is_sound_and_complete_against_bruteforce_concepts():
 
 def test_implication_premise_and_conclusion_are_disjoint():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 1],
-            [1, 0, 0],
-            [0, 1, 0],
-            [0, 0, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 1],
+                [1, 0, 0],
+                [0, 1, 0],
+                [0, 0, 1],
+            ]
+        ),
         attributes=["a", "b", "c"],
     )
 
@@ -209,13 +213,15 @@ def test_basis_scales_beyond_bruteforce():
 def make_rule_context():
     # a: g1..g5, b: g1..g4, c: g1..g2
     return FormalContext.from_array(
-        np.array([
-            [1, 1, 1],
-            [1, 1, 1],
-            [1, 1, 0],
-            [1, 1, 0],
-            [1, 0, 0],
-        ]),
+        np.array(
+            [
+                [1, 1, 1],
+                [1, 1, 1],
+                [1, 1, 0],
+                [1, 1, 0],
+                [1, 0, 0],
+            ]
+        ),
         objects=["g1", "g2", "g3", "g4", "g5"],
         attributes=["a", "b", "c"],
     )
@@ -227,9 +233,7 @@ def test_luxenburger_basis_rules_and_exceptions():
     ctx = make_rule_context()
     rules = compute_luxenburger_basis(ctx)
 
-    as_names = {
-        (r.premise_names(ctx), r.conclusion_names(ctx)): r for r in rules
-    }
+    as_names = {(r.premise_names(ctx), r.conclusion_names(ctx)): r for r in rules}
 
     assert set(as_names) == {(("a",), ("b",)), (("a", "b"), ("c",))}
 
@@ -279,9 +283,7 @@ def test_luxenburger_rules_agree_with_metrics_on_random_context():
         assert rule.confidence == pytest.approx(
             implication_confidence(ctx, rule.premise, rule.conclusion)
         )
-        assert rule.exceptions == implication_exceptions(
-            ctx, rule.premise, rule.conclusion
-        )
+        assert rule.exceptions == implication_exceptions(ctx, rule.premise, rule.conclusion)
 
 
 @pytest.mark.parametrize("seed", range(25))

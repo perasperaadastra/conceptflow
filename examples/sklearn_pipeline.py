@@ -26,26 +26,28 @@ def main():
         index=["g1", "g2", "g3", "g4"],
     )
 
-    pipe = Pipeline([
-        (
-            "scaling",
-            ConceptualScaler(
-                scales=[
-                    NominalScale("color"),
-                    OrdinalScale(
-                        "risk",
-                        levels=["low", "medium", "high"],
-                        mode="ge",
-                    ),
-                ],
-                output="context",
+    pipe = Pipeline(
+        [
+            (
+                "scaling",
+                ConceptualScaler(
+                    scales=[
+                        NominalScale("color"),
+                        OrdinalScale(
+                            "risk",
+                            levels=["low", "medium", "high"],
+                            mode="ge",
+                        ),
+                    ],
+                    output="context",
+                ),
             ),
-        ),
-        (
-            "lattice",
-            ConceptLatticeEstimator(algorithm="nextclosure"),
-        ),
-    ])
+            (
+                "lattice",
+                ConceptLatticeEstimator(algorithm="nextclosure"),
+            ),
+        ]
+    )
 
     pipe.fit(data)
 

@@ -104,9 +104,7 @@ class ImplicationBasisEstimator(TransformerMixin, BaseEstimator):
                 f"{self.n_features_in_} features as input"
             )
 
-        data = contains_sets(
-            context.incidence, [imp.premise for imp in self.implications_]
-        )
+        data = contains_sets(context.incidence, [imp.premise for imp in self.implications_])
 
         output_df = pd.DataFrame(
             data,

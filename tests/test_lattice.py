@@ -14,12 +14,15 @@ def make_context():
         ],
     )
 
+
 def test_lattice_from_context():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
     lattice = ConceptLattice.from_context(ctx, algorithm="nextclosure")
@@ -29,11 +32,13 @@ def test_lattice_from_context():
 
 
 def test_lattice_edges_are_cover_relations():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
     lattice = ConceptLattice.from_context(ctx)
@@ -46,11 +51,13 @@ def test_lattice_edges_are_cover_relations():
 
 
 def test_top_and_bottom_concepts():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
     lattice = ConceptLattice.from_context(ctx)
@@ -60,6 +67,7 @@ def test_top_and_bottom_concepts():
 
     assert top.extent == frozenset({0, 1, 2})
     assert bottom.extent == frozenset()
+
 
 def test_concept_lattice_to_networkx():
     ctx = make_context()
@@ -73,12 +81,15 @@ def test_concept_lattice_to_networkx():
     for edge in lattice.edges:
         assert graph.has_edge(*edge)
 
+
 def test_parents_and_children():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
     lattice = ConceptLattice.from_context(ctx)

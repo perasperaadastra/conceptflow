@@ -178,8 +178,14 @@ def test_asso_covers_with_fewer_broader_factors():
     # Two blocks, each with one missing cell: ASSO covers each block with one
     # factor (accepting a 0), GreConD needs more concept factors.
     X = np.array(
-        [[1, 1, 1, 0, 0, 0], [1, 1, 1, 0, 0, 0], [1, 1, 0, 0, 0, 0],
-         [0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 0, 0, 1, 1]],
+        [
+            [1, 1, 1, 0, 0, 0],
+            [1, 1, 1, 0, 0, 0],
+            [1, 1, 0, 0, 0, 0],
+            [0, 0, 0, 1, 1, 1],
+            [0, 0, 0, 1, 1, 1],
+            [0, 0, 0, 0, 1, 1],
+        ],
         dtype=bool,
     )
     asso = ASSO(threshold=0.6).fit(X)

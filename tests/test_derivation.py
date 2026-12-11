@@ -9,11 +9,13 @@ from conceptflow.algorithms.derivation import (
 
 
 def test_object_derivation_algorithm():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [1, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [1, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 
@@ -21,11 +23,13 @@ def test_object_derivation_algorithm():
 
 
 def test_attribute_derivation_algorithm():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [1, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [1, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 
@@ -33,11 +37,13 @@ def test_attribute_derivation_algorithm():
 
 
 def test_attribute_closure_algorithm():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [1, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [1, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 

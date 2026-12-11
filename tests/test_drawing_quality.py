@@ -259,7 +259,6 @@ def test_crossings():
     assert edge_crossing_score(graph) == 1.0
 
 
-
 def test_crossing_of_edges_with_some_comparable_endpoints_counts():
     # 0 < a, c; a < b, d; c < d; b, d < 1. The edges a-b and c-d cross, and
     # a < d, so only some of their endpoints are comparable.
@@ -314,8 +313,7 @@ def _paper_edge_crossing_score(edges, positions):
     x_comp = sum(
         1
         for e, f in pairs
-        if not set(e) & set(f)
-        and all(b in reach[a] for a, b in combinations([*e, *f], 2))
+        if not set(e) & set(f) and all(b in reach[a] for a, b in combinations([*e, *f], 2))
     )
     x_max = len(pairs) - x_deg - x_comp
     crossings = sum(1 for e, f in pairs if not set(e) & set(f) and intersect(e, f))
@@ -416,19 +414,31 @@ def test_graph_data_is_scored_as_drawn():
     lattice = ConceptLattice.from_context(load_context("livingbeings_en"))
     stored = plot_lattice(lattice, backend="graph_data", layout="dimflux")
     drawn = layout_positions(stored)
-    upright = replace(stored, metadata={**stored.metadata, "layout": "layered"}, nodes=[
-        replace(node, x=drawn[frozenset(node.metadata["extent"])][0],
-                y=drawn[frozenset(node.metadata["extent"])][1])
-        for node in stored.nodes
-    ])
+    upright = replace(
+        stored,
+        metadata={**stored.metadata, "layout": "layered"},
+        nodes=[
+            replace(
+                node,
+                x=drawn[frozenset(node.metadata["extent"])][0],
+                y=drawn[frozenset(node.metadata["extent"])][1],
+            )
+            for node in stored.nodes
+        ],
+    )
     assert drawing_quality_scores(stored) == pytest.approx(drawing_quality_scores(upright))
     top = max(stored.nodes, key=lambda node: node.metadata["extent_size"])
     bottom = min(stored.nodes, key=lambda node: node.metadata["extent_size"])
     # Upright: the top is drawn straight above the bottom. (No score of the
     # DimFlux drawing itself is checked: its time-limited optimisation gives
     # slightly different layouts on slower machines.)
-    assert abs(drawn[frozenset(top.metadata["extent"])][0]
-               - drawn[frozenset(bottom.metadata["extent"])][0]) < 1e-6
+    assert (
+        abs(
+            drawn[frozenset(top.metadata["extent"])][0]
+            - drawn[frozenset(bottom.metadata["extent"])][0]
+        )
+        < 1e-6
+    )
 
 
 def test_all_scores_of_an_iceberg_lattice():

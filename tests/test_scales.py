@@ -171,7 +171,10 @@ def test_threshold_scale_le_and_both_modes():
     assert both.mode == "both"
     assert both.binary_attributes(None) == ["score<=30", "score<=60", "score>=30", "score>=60"]
     assert both.encode_value(60, None) == {
-        "score<=30": False, "score<=60": True, "score>=30": True, "score>=60": True,
+        "score<=30": False,
+        "score<=60": True,
+        "score>=30": True,
+        "score>=60": True,
     }
     with pytest.raises(TypeError, match="numeric thresholds"):
         both.encode_value("high", None)
@@ -262,11 +265,15 @@ def test_biordinal_scale_with_levels_and_a_neutral_middle():
     scale = BiordinalScale("answer", levels=[1, 2, 3, 4, 5], lower=[1, 2], upper=[4, 5])
 
     assert scale.binary_attributes(None) == [
-        "answer<=1", "answer<=2", "answer>=4", "answer>=5",
+        "answer<=1",
+        "answer<=2",
+        "answer>=4",
+        "answer>=5",
     ]
     assert scale.domain(None) == [1, 2, 3, 4, 5]
-    encoded = {v: [k for k, holds in scale.encode_value(v, None).items() if holds]
-               for v in [1, 2, 3, 4, 5]}
+    encoded = {
+        v: [k for k, holds in scale.encode_value(v, None).items() if holds] for v in [1, 2, 3, 4, 5]
+    }
     assert encoded == {
         1: ["answer<=1", "answer<=2"],
         2: ["answer<=2"],
@@ -281,11 +288,16 @@ def test_biordinal_scale_levels_default_to_lower_then_upper():
 
     assert scale.domain(None) == ["bad", "poor", "good", "excellent"]
     assert scale.binary_attributes(None) == [
-        "rating<=bad", "rating<=poor", "rating>=good", "rating>=excellent",
+        "rating<=bad",
+        "rating<=poor",
+        "rating>=good",
+        "rating>=excellent",
     ]
     assert scale.encode_value("poor", None) == {
-        "rating<=bad": False, "rating<=poor": True,
-        "rating>=good": False, "rating>=excellent": False,
+        "rating<=bad": False,
+        "rating<=poor": True,
+        "rating>=good": False,
+        "rating>=excellent": False,
     }
     with pytest.raises(ValueError, match="declared levels"):
         scale.encode_value("average", None)
@@ -302,10 +314,16 @@ def test_biordinal_scale_with_thresholds():
 
     assert scale.binary_attributes(None) == ["score<=20", "score<=40", "score>=70"]
     assert scale.domain(None) is None
-    assert scale.encode_value(20, None) == {"score<=20": True, "score<=40": True,
-                                            "score>=70": False}
-    assert scale.encode_value(55.5, None) == {"score<=20": False, "score<=40": False,
-                                              "score>=70": False}
+    assert scale.encode_value(20, None) == {
+        "score<=20": True,
+        "score<=40": True,
+        "score>=70": False,
+    }
+    assert scale.encode_value(55.5, None) == {
+        "score<=20": False,
+        "score<=40": False,
+        "score>=70": False,
+    }
     assert scale.encode_value(70, None)["score>=70"]
     with pytest.raises(TypeError, match="numeric thresholds"):
         scale.encode_value("high", None)
@@ -313,7 +331,9 @@ def test_biordinal_scale_with_thresholds():
 
 def test_biordinal_scale_names():
     scale = BiordinalScale(
-        "PAIAB", lower_thresholds=[2], upper_thresholds=[4],
+        "PAIAB",
+        lower_thresholds=[2],
+        upper_thresholds=[4],
         names={2: "PAIAB low", 4: "PAIAB high"},
     )
     assert scale.binary_attributes(None) == ["PAIAB low", "PAIAB high"]
@@ -328,12 +348,13 @@ def test_biordinal_scale_replaces_a_hand_made_general_scale():
     data = pd.DataFrame({"PAIAB": [1, 2, 3, 4, 5, 2, 3, 5]})
     general = GeneralScale(
         "PAIAB",
-        {v: ["PAIAB low"] if v <= 2 else ["PAIAB high"] if v >= 4 else []
-         for v in [1, 2, 3, 4, 5]},
+        {v: ["PAIAB low"] if v <= 2 else ["PAIAB high"] if v >= 4 else [] for v in [1, 2, 3, 4, 5]},
         attribute_order=["PAIAB low", "PAIAB high"],
     )
     biordinal = BiordinalScale(
-        "PAIAB", lower_thresholds=[2], upper_thresholds=[4],
+        "PAIAB",
+        lower_thresholds=[2],
+        upper_thresholds=[4],
         names={2: "PAIAB low", 4: "PAIAB high"},
     )
     expected = ConceptualScaler(scales=[general], output="dataframe").fit_transform(data)
@@ -384,8 +405,9 @@ def test_biordinal_scale_survives_pickling_and_cloning():
 
     data = pd.DataFrame({"v": [1, 2, 3, 4]})
     scaler = ConceptualScaler(
-        scales=[BiordinalScale("v", levels=[1, 2, 3, 4], lower=[1], upper=[3, 4],
-                               names={4: "v top"})],
+        scales=[
+            BiordinalScale("v", levels=[1, 2, 3, 4], lower=[1], upper=[3, 4], names={4: "v top"})
+        ],
         output="array",
     ).fit(data)
     copied = pickle.loads(pickle.dumps(scaler))
@@ -416,7 +438,9 @@ def test_quantile_thresholds_come_from_the_training_data():
 
     test = pd.DataFrame({"x": [0.0, 5.0, 100.0]})
     assert scaler.transform(test).values.tolist() == [
-        [False, False, False], [True, True, False], [True, True, True],
+        [False, False, False],
+        [True, True, False],
+        [True, True, True],
     ]
 
 
@@ -443,9 +467,9 @@ def test_coinciding_quantile_thresholds_are_used_once_with_a_warning():
 
     data = pd.DataFrame({"x": [2.0, 2.0, 2.0, 2.0, 9.0]})
     with pytest.warns(UserWarning, match="only 1 different threshold "):
-        scaler = ConceptualScaler(
-            scales=[ThresholdScale.from_quantiles("x", [0.25, 0.5])]
-        ).fit(data)
+        scaler = ConceptualScaler(scales=[ThresholdScale.from_quantiles("x", [0.25, 0.5])]).fit(
+            data
+        )
     assert list(scaler.get_feature_names_out()) == ["x>=2.0"]
 
 

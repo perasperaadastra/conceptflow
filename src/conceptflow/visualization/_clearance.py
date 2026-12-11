@@ -97,8 +97,9 @@ def keep_edges_off_nodes(graph_data: GraphData, clearance: float = CLEARANCE) ->
         for a, b in edges:
             low, high = sorted((height[a], height[b]))
             between = order[
-                np.searchsorted(sorted_height, low, "right"):
-                np.searchsorted(sorted_height, high, "left")
+                np.searchsorted(sorted_height, low, "right") : np.searchsorted(
+                    sorted_height, high, "left"
+                )
             ]
             if len(between) == 0:
                 continue

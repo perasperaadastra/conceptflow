@@ -10,11 +10,13 @@ from conceptflow.algorithms.enumeration import (
 
 
 def test_bruteforce_and_nextclosure_return_same_concepts():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 
@@ -25,11 +27,13 @@ def test_bruteforce_and_nextclosure_return_same_concepts():
 
 
 def test_enumerated_concepts_are_valid():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
     concepts = enumerate_concepts_nextclosure(ctx)
@@ -40,11 +44,13 @@ def test_enumerated_concepts_are_valid():
 
 
 def test_known_number_of_concepts():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
     concepts = enumerate_concepts_nextclosure(ctx)
@@ -53,26 +59,34 @@ def test_known_number_of_concepts():
 
 
 def test_specific_concept_exists():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
     concepts = set(enumerate_concepts_nextclosure(ctx))
 
-    assert Concept(
-        extent=frozenset({0, 1}),
-        intent=frozenset({0}),
-    ) in concepts
+    assert (
+        Concept(
+            extent=frozenset({0, 1}),
+            intent=frozenset({0}),
+        )
+        in concepts
+    )
+
 
 def test_closebyone_matches_bruteforce_and_nextclosure():
-    data = np.array([
-        [1, 1, 0],
-        [1, 0, 1],
-        [0, 1, 1],
-    ])
+    data = np.array(
+        [
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ]
+    )
 
     ctx = FormalContext.from_array(data)
 
@@ -82,6 +96,7 @@ def test_closebyone_matches_bruteforce_and_nextclosure():
 
     assert close_by_one == brute_force
     assert close_by_one == next_closure
+
 
 @pytest.mark.parametrize("seed", range(10))
 def test_closebyone_pruning_keeps_exactly_the_frequent_concepts(seed):
@@ -100,8 +115,6 @@ def test_closebyone_pruning_keeps_exactly_the_frequent_concepts(seed):
         pruned = _closebyone_bitsets(BitsetContext(ctx), min_extent_size=threshold)
         # The top concept is always kept.
         expected = {
-            (c.extent, c.intent)
-            for c in everything
-            if len(c.extent) >= threshold or c == top
+            (c.extent, c.intent) for c in everything if len(c.extent) >= threshold or c == top
         }
         assert {(to_indices(e), to_indices(i)) for e, i in pruned} == expected

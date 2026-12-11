@@ -46,11 +46,7 @@ def test_exploration_view_adds_and_retrieves_child():
         scales=[NominalScale("region")],
     )
 
-    concept = next(
-        concept
-        for concept in root.lattice.concepts
-        if len(concept.extent) > 0
-    )
+    concept = next(concept for concept in root.lattice.concepts if len(concept.extent) > 0)
 
     child = builder.expand(
         parent=root,
@@ -90,10 +86,7 @@ def test_exploration_expand_restricts_to_parent_extent_objects():
         scales=[NominalScale("sector")],
     )
 
-    expected_objects = {
-        root.context.objects[index]
-        for index in concept.extent
-    }
+    expected_objects = {root.context.objects[index] for index in concept.extent}
 
     assert set(child.context.objects) == expected_objects
 
@@ -107,11 +100,7 @@ def test_exploration_expand_rejects_empty_extent():
         scales=[NominalScale("region")],
     )
 
-    empty_concept = next(
-        concept
-        for concept in root.lattice.concepts
-        if len(concept.extent) == 0
-    )
+    empty_concept = next(concept for concept in root.lattice.concepts if len(concept.extent) == 0)
 
     with pytest.raises(ValueError):
         builder.expand(
@@ -210,9 +199,12 @@ def test_expand_all_name_template_fields():
     builder = ExplorationBuilder(make_many_valued_context())
     root = builder.root("region", scales=[NominalScale("region")])
     children = builder.expand_all(
-        root, scales=[NominalScale("sector")],
-        name_template="{label}|{intent}|{extent_size}|{depth}", max_extent_size=2,
+        root,
+        scales=[NominalScale("sector")],
+        name_template="{label}|{intent}|{extent_size}|{depth}",
+        max_extent_size=2,
     )
     assert sorted(child.name for child in children) == [
-        "region=EU|region=EU|2|1", "region=US|region=US|2|1",
+        "region=EU|region=EU|2|1",
+        "region=US|region=US|2|1",
     ]

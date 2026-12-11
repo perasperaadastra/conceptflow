@@ -6,11 +6,13 @@ from conceptflow.visualization import GraphData, lattice_to_graph_data, plot_lat
 
 def make_lattice():
     ctx = FormalContext.from_array(
-        np.array([
-            [1, 1, 0],
-            [1, 0, 1],
-            [0, 1, 1],
-        ]),
+        np.array(
+            [
+                [1, 1, 0],
+                [1, 0, 1],
+                [0, 1, 1],
+            ]
+        ),
         objects=["g1", "g2", "g3"],
         attributes=["m1", "m2", "m3"],
     )
@@ -40,10 +42,7 @@ def test_lattice_to_graph_data_uses_local_ids_by_default():
 
     graph_data = lattice_to_graph_data(lattice)
 
-    assert graph_data.node_ids() == [
-        f"c{i}"
-        for i in range(lattice.n_concepts)
-    ]
+    assert graph_data.node_ids() == [f"c{i}" for i in range(lattice.n_concepts)]
 
 
 def test_lattice_to_graph_data_can_use_stable_ids():
@@ -54,10 +53,7 @@ def test_lattice_to_graph_data_can_use_stable_ids():
         stable_ids=True,
     )
 
-    expected_ids = [
-        concept.stable_id()
-        for concept in lattice.concepts
-    ]
+    expected_ids = [concept.stable_id() for concept in lattice.concepts]
 
     assert graph_data.node_ids() == expected_ids
 

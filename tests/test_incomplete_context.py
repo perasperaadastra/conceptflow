@@ -92,9 +92,7 @@ def test_implication_status_agrees_with_all_completions():
                 extent = completion.attribute_derivation(premise)
                 holds.append(extent <= completion.attribute_derivation(conclusion))
 
-            expected = (
-                "valid" if all(holds) else "possible" if any(holds) else "refuted"
-            )
+            expected = "valid" if all(holds) else "possible" if any(holds) else "refuted"
             assert ctx.implication_status(premise, conclusion) == expected
 
 
@@ -135,13 +133,13 @@ def test_copies_stay_read_only(copy_of):
     import pickle
 
     context = IncompleteContext(
-        ["g", "h"], ["a", "b"], certain=[[True, False], [False, False]],
+        ["g", "h"],
+        ["a", "b"],
+        certain=[[True, False], [False, False]],
         unknown=[[False, True], [False, False]],
     )
     _ = context.possible  # cached, so it is copied too
-    copied = (
-        pickle.loads(pickle.dumps(context)) if copy_of == "pickle" else copy.deepcopy(context)
-    )
+    copied = pickle.loads(pickle.dumps(context)) if copy_of == "pickle" else copy.deepcopy(context)
     assert copied == context
     for matrix in (copied.certain, copied.unknown, copied.possible, context.possible):
         with pytest.raises(ValueError, match="read-only"):

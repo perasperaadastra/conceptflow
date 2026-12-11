@@ -56,13 +56,17 @@ LETTERS = "qwertyuiopasdfgh"
 
 @st.composite
 def lattices(draw):
-    incidence = draw(incidences(min_objects=1, max_objects=6, min_attributes=1,
-                                max_attributes=6))
+    incidence = draw(incidences(min_objects=1, max_objects=6, min_attributes=1, max_attributes=6))
     g, m = incidence.shape
-    names = draw(st.lists(st.text(LETTERS, min_size=1, max_size=3), min_size=g + m,
-                          max_size=g + m, unique=True), label="names")
-    context = FormalContext.from_array(incidence, [f"O{n}" for n in names[:g]],
-                                       [f"A{n}" for n in names[g:]])
+    names = draw(
+        st.lists(
+            st.text(LETTERS, min_size=1, max_size=3), min_size=g + m, max_size=g + m, unique=True
+        ),
+        label="names",
+    )
+    context = FormalContext.from_array(
+        incidence, [f"O{n}" for n in names[:g]], [f"A{n}" for n in names[g:]]
+    )
     min_support = draw(st.sampled_from([None, None, 2]), label="min_support")
     return ConceptLattice.from_context(context, min_support=min_support)
 
@@ -121,22 +125,25 @@ def test_every_backend_shows_the_same_labels_and_positions(lattice, max_items, a
 
         cos_a, sin_a = math.cos(angle), math.sin(angle)
         graph_data = replace(
-            graph_data, metadata={**graph_data.metadata, "layout": "custom"},
-            nodes=[replace(n, x=cos_a * n.x - sin_a * n.y, y=sin_a * n.x + cos_a * n.y)
-                   for n in graph_data.nodes],
+            graph_data,
+            metadata={**graph_data.metadata, "layout": "custom"},
+            nodes=[
+                replace(n, x=cos_a * n.x - sin_a * n.y, y=sin_a * n.x + cos_a * n.y)
+                for n in graph_data.nodes
+            ],
         )
     index = {n.node_id: i for i, n in enumerate(graph_data.nodes)}
     assert [n.concept for n in graph_data.nodes] == list(lattice.concepts)
     positions = layout_positions(graph_data)
-    drawn = {index[n.node_id]: positions[frozenset(n.metadata["extent"])]
-             for n in graph_data.nodes}
+    drawn = {index[n.node_id]: positions[frozenset(n.metadata["extent"])] for n in graph_data.nodes}
     edges = {(index[e.source], index[e.target]) for e in graph_data.edges}
 
     # The interactive page.
     html = render_graph_data_html(graph_data, max_label_items=max_items)
     page = json.loads(re.search(r"const graphData = (.*?);\n", html).group(1))
-    assert {i: (node["attribute_text"], node["object_text"])
-            for i, node in enumerate(page["nodes"])} == expected
+    assert {
+        i: (node["attribute_text"], node["object_text"]) for i, node in enumerate(page["nodes"])
+    } == expected
     assert {(index[e["source"]], index[e["target"]]) for e in page["edges"]} == edges
 
     # matplotlib: nodes where layout_positions says, labels at their nodes.
@@ -162,8 +169,10 @@ def test_every_backend_shows_the_same_labels_and_positions(lattice, max_items, a
         tikz_points[i] = (float(x), float(y))
         attributes = re.search(r"\[attr\]above:\{(.*?)\}\}", options)
         objects = re.search(r"\[obj\]below:\{(.*?)\}\}", options)
-        assert (attributes.group(1) if attributes else "",
-                objects.group(1) if objects else "") == expected[i], name
+        assert (
+            attributes.group(1) if attributes else "",
+            objects.group(1) if objects else "",
+        ) == expected[i], name
     assert similar(drawn, tikz_points, tolerance=1e-3)  # TikZ rounds coordinates
 
     # Graphviz lays the lattice out itself; the labels and edges are the same.
@@ -187,16 +196,20 @@ def nested_views(draw):
     n = draw(st.integers(1, 8), label="objects")
     rng = np.random.default_rng(draw(st.integers(0, 2**32 - 1), label="seed"))
     data = pd.DataFrame(
-        {"color": rng.choice(["red", "blue", "green"], n),
-         "size": rng.choice([10.0, 40.0, 80.0], n),
-         "shape": rng.choice(["round", "square"], n)},
+        {
+            "color": rng.choice(["red", "blue", "green"], n),
+            "size": rng.choice([10.0, 40.0, 80.0], n),
+            "shape": rng.choice(["round", "square"], n),
+        },
         index=[f"o{i}" for i in range(n)],
     )
     builder = ExplorationBuilder(ManyValuedContext.from_dataframe(data))
     root = builder.root("color", [NominalScale("color")])
     inner = draw(st.sampled_from(["none", "top", "all"]), label="inner views")
-    inner_scales = draw(st.sampled_from([[ThresholdScale("size", [33, 66])],
-                                         [ContranominalScale("shape")]]), label="inner")
+    inner_scales = draw(
+        st.sampled_from([[ThresholdScale("size", [33, 66])], [ContranominalScale("shape")]]),
+        label="inner",
+    )
     if inner == "top":
         builder.expand(root, root.lattice.top(), "inner", inner_scales)
     elif inner == "all":
@@ -222,8 +235,9 @@ def test_nested_backends_show_the_same_labels(view, max_items, objects):
     data = exploration_view_to_nested_data(root, timeout_ms=50)
     options = {"max_label_items": max_items, "show_object_labels": objects}
     tikz = nested_data_to_tikz(data, **options)
-    tikz_texts = sorted(re.findall(r"\\node\[(?:attr|obj), (?:above|below)\] at .*? \{(.*)\};",
-                                   tikz))
+    tikz_texts = sorted(
+        re.findall(r"\\node\[(?:attr|obj), (?:above|below)\] at .*? \{(.*)\};", tikz)
+    )
     assert matplotlib_labels(data, **options) == tikz_texts
 
 
@@ -236,8 +250,9 @@ def test_static_nested_figures_label_each_object_once_at_its_place(view):
     tikz = nested_data_to_tikz(data, show_object_labels=True, max_label_items=None)
     outer_context = root.context
     outer_index = {node["id"]: k for k, node in enumerate(data["nodes"])}
-    outer_intent = {k: frozenset(node["metadata"]["intent"])
-                    for k, node in enumerate(data["nodes"])}
+    outer_intent = {
+        k: frozenset(node["metadata"]["intent"]) for k, node in enumerate(data["nodes"])
+    }
     places = {}
     for match in re.finditer(r"\\node\[obj, below\] at \((\w+)\.south\) \{(.*)\};", tikz):
         for name in match.group(2).split(", "):
@@ -248,8 +263,9 @@ def test_static_nested_figures_label_each_object_once_at_its_place(view):
     geometry = _nested_geometry(data)
     for name, place in places.items():
         g = outer_context.objects.index(name)
-        own_outer = frozenset(outer_context.attributes[j]
-                              for j in outer_context.object_derivation([g]))
+        own_outer = frozenset(
+            outer_context.attributes[j] for j in outer_context.object_derivation([g])
+        )
         if geometry["template"] is None:
             k = int(place[1:])
             assert place.startswith("o") and outer_intent[k] == own_outer, (name, place)
@@ -260,11 +276,11 @@ def test_static_nested_figures_label_each_object_once_at_its_place(view):
         inner_context = ConceptualScaler(scales=inner_scales, output="context").fit_transform(
             data_frame
         )
-        own_inner = frozenset(inner_context.attributes[m]
-                              for m in inner_context.object_derivation([g]))
+        own_inner = frozenset(
+            inner_context.attributes[m] for m in inner_context.object_derivation([g])
+        )
         node = data["nodes"][k]
         inner_ids = list(geometry["inner_places"][node["id"]])
-        template = {n["id"]: frozenset(n["intent"])
-                    for n in geometry["template"]["nodes"]}
+        template = {n["id"]: frozenset(n["intent"]) for n in geometry["template"]["nodes"]}
         assert template[inner_ids[j]] == own_inner, (name, place)
     assert outer_index  # the figure has outer nodes

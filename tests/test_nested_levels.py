@@ -96,8 +96,7 @@ def test_click_through_levels_are_one_nested_diagram(seed, depth):
     nested = exploration_view_to_nested_data(root, timeout_ms=50)
 
     contexts = [
-        ConceptualScaler(scales=scales, output="context").fit_transform(data)
-        for scales in levels
+        ConceptualScaler(scales=scales, output="context").fit_transform(data) for scales in levels
     ]
     labels, stats = [], {"nodes": 0, "levels": set()}
     check_levels(nested["nodes"], 0, (), contexts, labels, stats)
@@ -130,9 +129,7 @@ def test_details_of_a_node_inside_an_outer_concept():
     builder.expand_all(root, scales=[ThresholdScale("size", [50])])
     nested = exploration_view_to_nested_data(root, timeout_ms=50)
     red = next(n for n in nested["nodes"] if n["metadata"]["intent"] == ["color=red"])
-    big = next(
-        n for n in red["child"]["nodes"] if n["metadata"]["intent"] == ["size>=50"]
-    )
+    big = next(n for n in red["child"]["nodes"] if n["metadata"]["intent"] == ["size>=50"])
     assert big["metadata"]["extent"] == ["b"]
     assert big["metadata"]["extent_size"] == 1
 
